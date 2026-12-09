@@ -1,3 +1,4 @@
+import { newId } from './collection';
 import { longDate } from './format';
 import type { Lang, StringKey } from './i18n';
 import type { IconName } from './theme';
@@ -24,7 +25,7 @@ export type NoteTemplate = {
 };
 
 const items = (lines: string[]): ChecklistItem[] =>
-  lines.map((text) => ({ id: `${Math.random().toString(36).slice(2)}-${Date.now()}`, text, done: false }));
+  lines.map((text) => ({ id: newId(), text, done: false }));
 
 export const templates: NoteTemplate[] = [
   {

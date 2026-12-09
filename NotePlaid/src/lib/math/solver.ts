@@ -1,3 +1,4 @@
+import { newId } from '../collection';
 import { chatCompletion, parseJsonReply } from '../ai/api';
 
 export type SolutionStep = { title: string; explanation: string; math: string };
@@ -87,7 +88,7 @@ export async function solveProblem(problem: string): Promise<Solution> {
   }>(raw);
 
   return {
-    id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+    id: newId(),
     problem: problem.trim(),
     topic: parsed.topic ?? 'Math',
     steps: (parsed.steps ?? []).map((s) => ({

@@ -4,8 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Page, ScreenHeader, SectionLabel } from '../../components/ui';
 import { useI18n, type LangPref, type StringKey } from '../../lib/i18n';
 import { radius, type IconName } from '../../lib/theme';
-import { useColors, useThemePref, useThemedStyles, type Palette } from '../../lib/theme-context';
-import type { ThemePref } from '../../lib/theme-context';
+import { useColors, useThemePref, useThemedStyles, type Palette, type ThemePref } from '../../lib/theme-context';
 
 const THEMES: { id: ThemePref; label: StringKey; icon: IconName }[] = [
   { id: 'system', label: 'settings.themeAuto', icon: 'phone-portrait-outline' },

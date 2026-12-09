@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { newId } from '../../../../../lib/collection';
 import { exportNote, type ExportFormat } from '../../../../../lib/export';
 import { formatReminder, shortDate } from '../../../../../lib/format';
 import { newIdea, useIdeas } from '../../../../../lib/ideas/ideas';
@@ -118,14 +119,13 @@ export default function NoteEditor() {
 
   const newItem = (): ChecklistItem => ({ id: `${Date.now()}-${Math.random()}`, text: '', done: false });
 
-  const attachmentId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   const saveDrawing = (drawing: { strokes: DrawingAttachment['strokes']; width: number; height: number }) => {
     flush();
     const next: Attachment[] =
       pad && pad !== 'new'
         ? note.attachments.map((a) => (a.id === pad.id ? { ...pad, ...drawing } : a))
-        : [...note.attachments, { id: attachmentId(), type: 'drawing', ...drawing }];
+        : [...note.attachments, { id: newId(), type: 'drawing', ...drawing }];
     updateNote(id, { attachments: next });
     setPad(null);
   };
@@ -321,7 +321,7 @@ export default function NoteEditor() {
             initial={draft.title}
             onClose={() => setIllustrating(false)}
             onCreated={(path, prompt) => {
-              updateNote(id, { attachments: [...note.attachments, { id: attachmentId(), type: 'image', path, prompt }] });
+              updateNote(id, { attachments: [...note.attachments, { id: newId(), type: 'image', path, prompt }] });
               setIllustrating(false);
             }}
           />

@@ -30,7 +30,7 @@ export function MonthGrid({ selected, onSelect, marked }: Props) {
   const colors = useColors();
   const r = useResponsive();
   const { lang, t } = useI18n();
-  const styles = useMemo(() => makeStyles(colors, r), [colors, r.width]);
+  const styles = useMemo(() => makeStyles(colors, r), [colors, r]);
   const today = new Date();
   // The month shown can differ from the selected day while browsing.
   const [visible, setVisible] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));

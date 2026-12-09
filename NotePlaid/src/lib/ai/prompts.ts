@@ -28,13 +28,6 @@ export const ARTIFACT_SPEC: Record<ArtifactKind, string> = {
   presentation: `{"title": string, "slides": [{"title": string, "bullets": string[]}]}  — 6 to 8 slides, 3 to 5 bullets each`,
 };
 
-export const ARTIFACT_LABEL: Record<ArtifactKind, string> = {
-  summary: 'Summary',
-  quiz: 'Quiz',
-  infographic: 'Infographic',
-  presentation: 'Presentation',
-};
-
 export const ARTIFACT_SYSTEM = (kind: ArtifactKind, transcript: string) => `You create study and presentation material from one meeting.
 Base everything ONLY on the transcript between <transcript> tags. Do not invent facts.
 Reply with ONE JSON object and nothing else, matching exactly this shape:

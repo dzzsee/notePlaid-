@@ -10,13 +10,12 @@ import { transcribeChunk } from '../../../../lib/ai/api';
 import { cleanTranscript } from '../../../../lib/ai/meeting-ai';
 import type { Meeting } from '../../../../lib/ai/types';
 import { useMeetingRecorder } from '../../../../lib/ai/use-meeting-recorder';
-import { formatDateTime } from '../../../../lib/format';
+import { clock, formatDateTime } from '../../../../lib/format';
 import { useI18n, type StringKey } from '../../../../lib/i18n';
 import { useMeetings } from '../../../../lib/meetings-store';
 import { radius, type IconName } from '../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../lib/theme-context';
 
-const clock = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
 const STATUS_ICON: Record<Meeting['status'], IconName> = {
   recording: 'radio-button-on',

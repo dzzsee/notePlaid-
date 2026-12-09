@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { deleteMedia } from './ai/media';
+import { newId } from './collection';
 import { cancelReminder } from './reminders';
 import type { NoteSeed } from './templates';
 import type { CategoryId, ChecklistItem, Note, NoteColor, NotePatch, NoteVersion } from './types';
@@ -18,7 +19,6 @@ const STORAGE_KEY = 'noteplaid:notes:v1';
 const MAX_VERSIONS = 50;
 const NOTE_COLORS: NoteColor[] = ['blue', 'pink', 'green', 'yellow', 'purple', 'orange'];
 
-const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 type NotesContextValue = {
   ready: boolean;
@@ -59,12 +59,12 @@ function normalize(n: Partial<Note> & { id: string }): Note {
 function seedNotes(): Note[] {
   const now = Date.now();
   const text = (title: string, body: string, color: NoteColor, category: CategoryId, pinned = false): Note =>
-    normalize({ id: uid(), title, body, color, category, pinned, createdAt: now, updatedAt: now });
+    normalize({ id: newId(), title, body, color, category, pinned, createdAt: now, updatedAt: now });
   const list = (title: string, items: string[], color: NoteColor, category: CategoryId): Note =>
     normalize({
-      id: uid(),
+      id: newId(),
       title,
-      checklist: items.map((text, i) => ({ id: `${i}-${uid()}`, text, done: i === 0 })),
+      checklist: items.map((text, i) => ({ id: newId(), text, done: i === 0 })),
       color,
       category,
       createdAt: now,
@@ -100,7 +100,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 
   const createNote = useCallback((seed: NoteSeed = {}) => {
     const now = Date.now();
-    const id = uid();
+    const id = newId();
     const note = normalize({
       id,
       ...seed,
@@ -182,7 +182,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 }
 
 function snapshot(n: Note): NoteVersion {
-  return { id: uid(), title: n.title, body: n.body, checklist: n.checklist, savedAt: n.updatedAt };
+  return { id: newId(), title: n.title, body: n.body, checklist: n.checklist, savedAt: n.updatedAt };
 }
 
 export function useNotes() {
@@ -198,7 +198,7 @@ export function textToChecklist(body: string): ChecklistItem[] {
     .map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
     .filter(Boolean);
   const source = lines.length ? lines : [''];
-  return source.map((text) => ({ id: uid(), text, done: false }));
+  return source.map((text) => ({ id: newId(), text, done: false }));
 }
 
 /** Turns checklist items back into plain text lines. */

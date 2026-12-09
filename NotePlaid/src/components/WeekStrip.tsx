@@ -17,7 +17,7 @@ export function WeekStrip({ selected, onSelect, marked }: Props) {
   const colors = useColors();
   const r = useResponsive();
   const { lang } = useI18n();
-  const styles = useMemo(() => makeStyles(colors, r), [colors, r.width]);
+  const styles = useMemo(() => makeStyles(colors, r), [colors, r]);
   const today = new Date();
   const days = weekOf(selected);
 

@@ -23,7 +23,7 @@ import type { CategoryId } from '../../../../lib/types';
 export default function HomeScreen() {
   const colors = useColors();
   const r = useResponsive();
-  const styles = useMemo(() => makeStyles(colors, r), [colors, r.width, r.height]);
+  const styles = useMemo(() => makeStyles(colors, r), [colors, r]);
   const { t, lang } = useI18n();
   const { ready, activeNotes, updateNote, trashNote, createNote } = useNotes();
   const params = useLocalSearchParams<{ category?: string }>();

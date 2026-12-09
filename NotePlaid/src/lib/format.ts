@@ -18,6 +18,9 @@ const WEEKDAY_LETTERS: Record<Lang, string[]> = {
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Seconds as mm:ss. */
+export const clock = (sec: number) => `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const dayLabel = (d: Date, lang: Lang = 'en') => DAYS[lang][d.getDay()];

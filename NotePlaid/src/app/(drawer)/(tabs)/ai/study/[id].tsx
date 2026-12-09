@@ -5,13 +5,13 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 
 import Svg, { Circle } from 'react-native-svg';
 import { BlockPodcast } from '../../../../../components/BlockPodcast';
 import { Card, Chip, EmptyState, IconButton, Page, PrimaryButton, ScreenHeader, SectionLabel } from '../../../../../components/ui';
+import { clock } from '../../../../../lib/format';
 import { useI18n } from '../../../../../lib/i18n';
 import { breakAfter, useStudyPlans } from '../../../../../lib/study/study';
 import { usePomodoro } from '../../../../../lib/study/use-pomodoro';
 import { radius } from '../../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../../lib/theme-context';
 
-const clock = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 const R = 78;
 const C = 2 * Math.PI * R;
 

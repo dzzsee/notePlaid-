@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-/** A persisted list of items with ids, shared through context. Used by study plans and podcasts. */
+/** A persisted list of items with ids, shared through context. Used by meetings, ideas, study plans and podcasts. */
 export function createCollection<T extends { id: string }>(storageKey: string, onLoad: (item: T) => T = (i) => i) {
   type Value = {
     items: T[];

@@ -151,7 +151,6 @@ export const en = {
   // settings
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
-  'settings.theme': 'Theme',
   'settings.themeAuto': 'Auto',
   'settings.themeLight': 'Light',
   'settings.themeDark': 'Dark',
@@ -217,7 +216,6 @@ export const en = {
 
   // math
   'math.title': 'Math solver',
-  'math.intro': 'Write the exercise. The AI solves it step by step and draws the graph when it helps.',
   'math.placeholder': 'e.g. Solve x² − 5x + 6 = 0 and graph the parabola',
   'math.solve': 'Solve step by step',
   'math.solving': 'Solving…',
@@ -236,7 +234,6 @@ export const en = {
   'math.clear': 'Clear exercise',
   'calendar.prev': 'Previous month',
   'calendar.next': 'Next month',
-  'ai.history': 'History',
   'ai.listening': 'I can hear you',
   'ai.silence': 'I can\'t hear anything — check the microphone',
   'ai.levelLabel': 'Microphone level',
@@ -484,7 +481,6 @@ export const es: Record<StringKey, string> = {
 
   'settings.title': 'Ajustes',
   'settings.appearance': 'Apariencia',
-  'settings.theme': 'Tema',
   'settings.themeAuto': 'Auto',
   'settings.themeLight': 'Claro',
   'settings.themeDark': 'Oscuro',
@@ -546,7 +542,6 @@ export const es: Record<StringKey, string> = {
   'artifact.actionItems': 'Tareas',
 
   'math.title': 'Matemáticas',
-  'math.intro': 'Escribe el ejercicio. La IA lo resuelve paso a paso y dibuja la gráfica cuando ayuda.',
   'math.placeholder': 'Ej. Resuelve x² − 5x + 6 = 0 y grafica la parábola',
   'math.solve': 'Resolver paso a paso',
   'math.solving': 'Resolviendo…',
@@ -565,7 +560,6 @@ export const es: Record<StringKey, string> = {
   'math.clear': 'Borrar ejercicio',
   'calendar.prev': 'Mes anterior',
   'calendar.next': 'Mes siguiente',
-  'ai.history': 'Historial',
   'ai.listening': 'Te estoy escuchando',
   'ai.silence': 'No te escucho — revisa el micrófono',
   'ai.levelLabel': 'Nivel del micrófono',

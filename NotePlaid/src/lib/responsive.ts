@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 /**
@@ -29,18 +30,22 @@ export type Responsive = {
   scale: (size: number) => number;
 };
 
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/** Returns the same object until the window size changes, so it is safe in hook dependencies. */
 export function useResponsive(): Responsive {
   const { width, height } = useWindowDimensions();
-  const bp: Breakpoint = width >= 768 ? 'wide' : width >= 430 ? 'regular' : 'compact';
-  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-  return {
-    width,
-    height,
-    bp,
-    gutter: clamp(width * 0.05, 12, 32),
-    contentWidth: Math.min(width, MAX_CONTENT_WIDTH),
-    pct: (p) => (width * p) / 100,
-    vh: (p) => (height * p) / 100,
-    scale: (size) => clamp((size * width) / DESIGN_WIDTH, size * 0.7, size * 1.3),
-  };
+  return useMemo(
+    () => ({
+      width,
+      height,
+      bp: width >= 768 ? 'wide' : width >= 430 ? 'regular' : 'compact',
+      gutter: clamp(width * 0.05, 12, 32),
+      contentWidth: Math.min(width, MAX_CONTENT_WIDTH),
+      pct: (p) => (width * p) / 100,
+      vh: (p) => (height * p) / 100,
+      scale: (size) => clamp((size * width) / DESIGN_WIDTH, size * 0.7, size * 1.3),
+    }),
+    [width, height],
+  );
 }

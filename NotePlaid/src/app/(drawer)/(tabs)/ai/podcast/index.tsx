@@ -8,8 +8,7 @@ import { SourcePicker } from '../../../../../components/SourcePicker';
 import { Card, Chip, EmptyState, Page, PrimaryButton, ScreenHeader, SectionLabel } from '../../../../../components/ui';
 import { buildSource, type SourceFile } from '../../../../../lib/files';
 import { useI18n, type StringKey } from '../../../../../lib/i18n';
-import { useMeetings } from '../../../../../lib/meetings-store';
-import { useNotes } from '../../../../../lib/notes-store';
+import { useLibrarySources } from '../../../../../lib/sources';
 import { startPodcast, usePodcasts, type Length } from '../../../../../lib/podcast/podcast';
 import { radius } from '../../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../../lib/theme-context';
@@ -19,8 +18,7 @@ export default function PodcastScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t, lang } = useI18n();
   const store = usePodcasts();
-  const { activeNotes } = useNotes();
-  const { meetings } = useMeetings();
+  const sources = useLibrarySources();
   const [topics, setTopics] = useState('');
   const [files, setFiles] = useState<SourceFile[]>([]);
   const [length, setLength] = useState<Length>('short');
@@ -32,18 +30,8 @@ export default function PodcastScreen() {
     router.push(`/ai/podcast/${id}`);
   };
 
-  // Notes and meetings can be added as sources, like files.
+  // Notes, meetings and ideas can be added as sources, like files.
   const addExisting = (name: string, text: string) => setFiles((f) => (f.some((x) => x.name === name) ? f : [...f, { name, text }]));
-
-  const sources = [
-    ...activeNotes.slice(0, 6).map((n) => ({
-      key: n.id,
-      icon: 'document-text-outline' as const,
-      name: n.title || t('common.untitled'),
-      text: n.checklist ? n.checklist.map((i) => i.text).join('\n') : n.body,
-    })),
-    ...meetings.slice(0, 4).map((m) => ({ key: m.id, icon: 'mic-outline' as const, name: m.title, text: m.cleanTranscript || m.rawTranscript })),
-  ].filter((s) => s.text.trim());
 
   const confirmDelete = (id: string, title: string) =>
     Alert.alert(t('podcast.deleteTitle'), title, [

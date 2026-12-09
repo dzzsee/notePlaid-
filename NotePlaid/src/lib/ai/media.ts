@@ -8,7 +8,11 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error ?? `Request failed (${res.status}).`);
+  if (!res.ok) {
+    const error = new Error(data?.error ?? `Request failed (${res.status}).`) as Error & { retryable?: boolean };
+    error.retryable = Boolean(data?.retryable);
+    throw error;
+  }
   return data as T;
 }
 
@@ -61,7 +65,3 @@ export async function generateIllustration(idea: string): Promise<string> {
   return saveBase64('illustrations', `${Date.now()}.jpg`, base64);
 }
 
-export async function synthesizeLine(folder: string, index: number, text: string, speaker: 'A' | 'B', lang: 'es' | 'en'): Promise<string> {
-  const { base64 } = await postJson<{ base64: string }>('/api/ai/tts', { text, speaker, lang });
-  return saveBase64(folder, `${index}.wav`, base64);
-}

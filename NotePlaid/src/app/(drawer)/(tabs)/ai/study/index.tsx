@@ -7,6 +7,8 @@ import { SourcePicker } from '../../../../../components/SourcePicker';
 import { Card, Chip, EmptyState, Page, PrimaryButton, ScreenHeader, SectionLabel } from '../../../../../components/ui';
 import { buildSource, type SourceFile } from '../../../../../lib/files';
 import { useI18n } from '../../../../../lib/i18n';
+import { startPodcast, usePodcasts } from '../../../../../lib/podcast/podcast';
+import { useLibrarySources } from '../../../../../lib/sources';
 import { createStudyPlan, useStudyPlans } from '../../../../../lib/study/study';
 import { radius } from '../../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../../lib/theme-context';
@@ -16,17 +18,27 @@ export default function StudyScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t, lang } = useI18n();
   const { items, add, remove } = useStudyPlans();
+  const podcasts = usePodcasts();
+  const sources = useLibrarySources();
   const [topics, setTopics] = useState('');
   const [files, setFiles] = useState<SourceFile[]>([]);
   const [blocks, setBlocks] = useState(4);
   const [focus, setFocus] = useState(25);
+  const [withPodcast, setWithPodcast] = useState(false);
   const [busy, setBusy] = useState(false);
   const progress = useEstimatedProgress(busy, 60000);
 
   const create = async () => {
     setBusy(true);
     try {
-      const plan = await createStudyPlan(buildSource(topics, files), blocks, focus, lang);
+      const created = await createStudyPlan(buildSource(topics, files), blocks, focus, lang);
+      // One short podcast per block, voiced in the background while the student studies.
+      const plan = withPodcast
+        ? {
+            ...created,
+            blocks: created.blocks.map((b) => ({ ...b, podcastId: startPodcast(podcasts, `${b.title}\n\n${b.material}`, 'short', lang) })),
+          }
+        : created;
       add(plan);
       setTopics('');
       setFiles([]);
@@ -51,6 +63,18 @@ export default function StudyScreen() {
         <Card style={styles.form}>
           <Text style={styles.intro}>{t('study.intro')}</Text>
           <SourcePicker topics={topics} onTopics={setTopics} files={files} onFiles={setFiles} placeholder={t('study.placeholder')} />
+          {sources.length ? (
+            <View style={styles.row}>
+              {sources.map((s) => (
+                <Chip
+                  key={s.key}
+                  label={s.name.slice(0, 24)}
+                  icon={s.icon}
+                  onPress={() => setFiles((f) => (f.some((x) => x.name === s.name) ? f : [...f, { name: s.name, text: s.text }]))}
+                />
+              ))}
+            </View>
+          ) : null}
           <Text style={styles.label}>{t('study.blocks')}</Text>
           <View style={styles.row}>
             {[2, 4, 6].map((n) => (
@@ -62,6 +86,9 @@ export default function StudyScreen() {
             {[15, 25, 50].map((n) => (
               <Chip key={n} label={`${n} min`} icon="timer-outline" active={focus === n} onPress={() => setFocus(n)} />
             ))}
+          </View>
+          <View style={styles.row}>
+            <Chip label={t('study.withPodcast')} icon="headset-outline" active={withPodcast} onPress={() => setWithPodcast((v) => !v)} />
           </View>
           {busy ? (
             <View style={styles.busy}>

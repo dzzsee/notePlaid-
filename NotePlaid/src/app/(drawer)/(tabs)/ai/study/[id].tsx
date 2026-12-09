@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, Vibration, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { BlockPodcast } from '../../../../../components/BlockPodcast';
 import { Card, Chip, EmptyState, IconButton, Page, PrimaryButton, ScreenHeader, SectionLabel } from '../../../../../components/ui';
 import { useI18n } from '../../../../../lib/i18n';
 import { breakAfter, useStudyPlans } from '../../../../../lib/study/study';
@@ -138,6 +139,13 @@ export default function StudyPlanScreen() {
             {block.material}
           </Text>
         </Card>
+
+        {block.podcastId ? (
+          <>
+            <SectionLabel icon="headset-outline">{t('study.listen')}</SectionLabel>
+            <BlockPodcast key={block.podcastId} id={block.podcastId} />
+          </>
+        ) : null}
 
         {block.keyPoints.length ? (
           <>

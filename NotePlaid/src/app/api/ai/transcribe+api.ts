@@ -6,6 +6,7 @@
 //   NVIDIA_ASR_FUNCTION_ID   hosted model; default parakeet-tdt-0.6b (25 European languages incl. es-ES)
 //   NVIDIA_ASR_TRANSPORT     "http" (default) or "grpc"; gRPC falls back to HTTP if it fails
 //   NVIDIA_ASR_URL           only for a self-hosted NIM container, e.g. http://localhost:9000/v1/audio/transcriptions
+import { rejectUnknownClient } from '../../../server/auth';
 import { parseWav, recognize } from '../../../server/riva';
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -24,6 +25,8 @@ async function viaHttp(url: string, key: string | undefined, file: Blob, languag
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const denied = rejectUnknownClient(request);
+  if (denied) return denied;
   const key = process.env.NVIDIA_ASR_KEY || process.env.NVIDIA_API_KEY;
   const localUrl = process.env.NVIDIA_ASR_URL;
   if (!key && !localUrl) {

@@ -17,10 +17,16 @@ export function apiBase(): string {
   throw new Error('Set EXPO_PUBLIC_API_URL to the address of your server.');
 }
 
+/** Headers for every call to our server; the key lets it tell the app from strangers. */
+export function apiHeaders(extra: Record<string, string> = {}): Record<string, string> {
+  const key = process.env.EXPO_PUBLIC_APP_KEY;
+  return key ? { ...extra, 'x-app-key': key } : extra;
+}
+
 export async function chatCompletion(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number; vision?: boolean; reasoning?: boolean } = {}): Promise<string> {
   const res = await fetch(`${apiBase()}/api/ai/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: apiHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ messages, ...opts }),
   });
   const data = await res.json().catch(() => ({}));
@@ -36,7 +42,7 @@ export async function transcribeChunk(fileUri: string, language = 'es-ES'): Prom
   // Expo's fetch only accepts Blob-like parts; the old React Native { uri, name, type } object
   // throws "Unsupported FormDataPart implementation". expo-file-system's File exposes bytes().
   form.append('file', new File(fileUri) as unknown as Blob, 'chunk.wav');
-  const res = await fetch(`${apiBase()}/api/ai/transcribe`, { method: 'POST', body: form });
+  const res = await fetch(`${apiBase()}/api/ai/transcribe`, { method: 'POST', headers: apiHeaders(), body: form });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error ?? `Transcription failed (${res.status}).`);
   return String(data.text ?? '').trim();

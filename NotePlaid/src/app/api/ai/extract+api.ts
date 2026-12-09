@@ -1,4 +1,5 @@
 // Server-only route: pulls plain text out of a study file (PDF, Word, TXT, Markdown).
+import { rejectUnknownClient } from '../../../server/auth';
 import { unzipSync, strFromU8 } from 'fflate';
 import { extractText, getDocumentProxy } from 'unpdf';
 
@@ -21,6 +22,8 @@ function docxText(bytes: Uint8Array): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const denied = rejectUnknownClient(request);
+  if (denied) return denied;
   let form: { get(name: string): unknown };
   try {
     form = (await request.formData()) as unknown as typeof form;

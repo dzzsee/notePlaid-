@@ -1,5 +1,6 @@
 // Server-only route: proxies chat requests to NVIDIA NIM so the key never reaches the app.
 // Reads NVIDIA_API_KEY, NVIDIA_LLM_BASE_URL, NVIDIA_LLM_MODEL and NVIDIA_VISION_MODEL from .env.
+import { rejectUnknownClient } from '../../../server/auth';
 
 type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | Part[] };
@@ -15,6 +16,8 @@ const imageLength = (m: ChatMessage) =>
   typeof m.content === 'string' ? 0 : m.content.reduce((n, p) => n + (p.type === 'image_url' ? p.image_url.url.length : 0), 0);
 
 export async function POST(request: Request): Promise<Response> {
+  const denied = rejectUnknownClient(request);
+  if (denied) return denied;
   const key = process.env.NVIDIA_API_KEY;
   if (!key) {
     return Response.json({ error: 'NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });

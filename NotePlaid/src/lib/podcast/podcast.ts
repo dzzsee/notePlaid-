@@ -4,7 +4,7 @@ import { createCollection, newId } from '../collection';
 export type PodcastLine = {
   speaker: 'A' | 'B';
   text: string;
-  /** Unused now that the device voices speak the line; kept so old saved episodes still load. */
+  /** Audio saved by older versions; new lines are voiced while playing. */
   audio: string | null;
 };
 
@@ -96,7 +96,7 @@ export function startPodcast(store: Pick<Store, 'add' | 'update'>, source: strin
   (async () => {
     try {
       const script = await writeScript(source, length, lang);
-      // Voices are the device's own (expo-speech), so the script is ready as soon as it is written.
+      // NVIDIA voices each line as it plays, so the script is ready as soon as it is written.
       store.update(id, { title: script.title, lines: script.lines, status: 'ready', progress: 1 });
     } catch (e) {
       store.update(id, { status: 'error', error: e instanceof Error ? e.message : 'Failed' });

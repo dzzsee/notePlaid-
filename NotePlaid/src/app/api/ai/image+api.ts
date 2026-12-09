@@ -1,7 +1,10 @@
 // Server-only route: generates an illustration with NVIDIA's hosted FLUX model.
 // .env: NVIDIA_API_KEY, optional NVIDIA_IMAGE_MODEL.
+import { rejectUnknownClient } from '../../../server/auth';
 
 export async function POST(request: Request): Promise<Response> {
+  const denied = rejectUnknownClient(request);
+  if (denied) return denied;
   const key = process.env.NVIDIA_API_KEY;
   if (!key) return Response.json({ error: 'NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
 

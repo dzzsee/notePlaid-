@@ -51,19 +51,22 @@ export default function AiModeScreen() {
     queued.current += 1;
     queue.current = queue.current.then(async () => {
       try {
-        const text = await transcribeChunk(uri, lang === 'en' ? 'en-GB' : 'es-ES');
+        const language = lang === 'en' ? 'en-GB' : 'es-ES';
+        // One retry, so a brief network drop does not lose minutes of the meeting.
+        const text = await transcribeChunk(uri, language).catch(() => transcribeChunk(uri, language));
         if (text) {
           rawSoFar.current = [rawSoFar.current, text].filter(Boolean).join(' ');
           appendTranscript(id, text);
         }
-      } catch (e) {
-        updateMeeting(id, { error: e instanceof Error ? e.message : 'Transcription failed.' });
-      } finally {
         try {
-          new File(uri).delete(); // audio is discarded; the transcript is what we keep
+          new File(uri).delete(); // transcribed, so the audio is no longer needed
         } catch {
           // Already gone.
         }
+      } catch (e) {
+        // The audio file stays on the phone, so the words are not lost for good.
+        updateMeeting(id, { error: e instanceof Error ? e.message : 'Transcription failed.' });
+      } finally {
         done.current += 1;
         reportTranscribing(id);
       }

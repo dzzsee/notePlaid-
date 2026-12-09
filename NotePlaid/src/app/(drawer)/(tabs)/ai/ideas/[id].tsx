@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Waveform } from '../../../../../components/ai/Waveform';
@@ -12,6 +11,8 @@ import { conversationText, speechChunks } from '../../../../../lib/ideas/text';
 import { useDictation } from '../../../../../lib/ideas/use-dictation';
 import { useI18n } from '../../../../../lib/i18n';
 import { useNotes } from '../../../../../lib/notes-store';
+import type { PodcastLine } from '../../../../../lib/podcast/podcast';
+import { usePodcastPlayer } from '../../../../../lib/podcast/use-podcast-player';
 import { radius } from '../../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../../lib/theme-context';
 
@@ -35,16 +36,15 @@ export default function IdeaScreen() {
   // The first message from the list screen is sent once; a failed one is put back in the box instead.
   const started = useRef(false);
 
+  // Replies are read with NVIDIA's voice, piece by piece (the voice takes 600 characters at most).
+  const [spoken, setSpoken] = useState<PodcastLine[]>([]);
+  const { stop: stopSpeaking, play: playSpoken } = usePodcastPlayer(spoken, language);
+  useEffect(() => {
+    if (spoken.length) playSpoken(0);
+  }, [spoken]); // eslint-disable-line react-hooks/exhaustive-deps
   // Stop any spoken reply when leaving the screen.
-  useEffect(() => () => {
-    Speech.stop().catch(() => undefined);
-  }, []);
-
-  // The TTS engine has a maximum input length, so long replies are read piece by piece.
-  const speak = (pieces: string[]) => {
-    const [head, ...rest] = pieces;
-    if (head) Speech.speak(head, { language: language === 'en' ? 'en-GB' : 'es-ES', onDone: () => speak(rest) });
-  };
+  useEffect(() => stopSpeaking, [stopSpeaking]);
+  const speak = (text: string) => setSpoken(speechChunks(text, 600).map((piece) => ({ speaker: 'A', text: piece, audio: null })));
 
   const ask = async (message: string) => {
     if (!idea || thinking) return;
@@ -56,7 +56,7 @@ export default function IdeaScreen() {
       update(id, {
         turns: [...base, { role: 'user', content: message, createdAt: now }, { role: 'assistant', content: answer, createdAt: Date.now() }],
       });
-      if (voiceMode) speak(speechChunks(answer, Math.min(Speech.maxSpeechInputLength || 3000, 3000)));
+      if (voiceMode) speak(answer);
     } catch (e) {
       setDraft(message);
       Alert.alert(t('ideas.failed'), e instanceof Error ? e.message : t('common.tryAgain'));
@@ -94,7 +94,7 @@ export default function IdeaScreen() {
     if (transcribing) return;
     if (!recording) {
       // Silence the AI first, or the microphone records its voice.
-      await Speech.stop().catch(() => undefined);
+      stopSpeaking();
       if (!(await dictation.begin())) Alert.alert(t('ai.micOffTitle'), t('ai.micOffBody'));
       return;
     }
@@ -108,7 +108,7 @@ export default function IdeaScreen() {
   };
 
   const toggleSpeaking = () => {
-    if (voiceMode) Speech.stop().catch(() => undefined);
+    if (voiceMode) stopSpeaking();
     setVoiceMode(!voiceMode);
   };
 

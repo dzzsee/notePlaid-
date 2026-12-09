@@ -1,10 +1,10 @@
 import { Directory, File, Paths } from 'expo-file-system';
-import { apiBase, chatCompletion } from './api';
+import { apiBase, apiHeaders, chatCompletion } from './api';
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${apiBase()}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: apiHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
@@ -31,6 +31,18 @@ function saveBase64(folder: string, name: string, base64: string): string {
   file.create({ overwrite: true });
   file.write(base64, { encoding: 'base64' });
   return relative;
+}
+
+let spoken = 0;
+
+/** Speaks text with NVIDIA Magpie (speaker A or B). Returns a playable file URI in the cache folder. */
+export async function synthesizeSpeech(text: string, speaker: 'A' | 'B', lang: 'es' | 'en'): Promise<string> {
+  const { base64 } = await postJson<{ base64: string }>('/api/ai/tts', { text, speaker, lang });
+  new Directory(Paths.cache, 'tts').create({ intermediates: true, idempotent: true });
+  const file = new File(Paths.cache, `tts/${Date.now()}-${spoken++}.wav`);
+  file.create({ overwrite: true });
+  file.write(base64, { encoding: 'base64' });
+  return file.uri;
 }
 
 export function deleteMedia(relativePath: string): void {

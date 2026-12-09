@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { apiBase, chatCompletion } from './ai/api';
+import { apiBase, apiHeaders, chatCompletion } from './ai/api';
 
 export type SourceFile = { name: string; text: string };
 
@@ -31,7 +31,7 @@ async function readDocument(uri: string, name: string): Promise<string> {
   const form = new FormData();
   form.append('name', name);
   form.append('file', new File(uri) as unknown as Blob, name);
-  const res = await fetch(`${apiBase()}/api/ai/extract`, { method: 'POST', body: form });
+  const res = await fetch(`${apiBase()}/api/ai/extract`, { method: 'POST', headers: apiHeaders(), body: form });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error ?? `Could not read ${name}.`);
   return String(data.text ?? '');

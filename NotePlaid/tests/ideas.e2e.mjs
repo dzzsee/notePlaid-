@@ -1,4 +1,4 @@
-// Prueba de extremo a extremo del flujo de Ideas contra el servidor de la app en marcha (necesita NVIDIA_API_KEY en .env).
+// Prueba de extremo a extremo del flujo de Ideas contra el servidor de la app en marcha (necesita EXPO_PUBLIC_NVIDIA_API_KEY en .env).
 //   npx expo start            (en otra terminal)
 //   npm run test:e2e          (API_URL es http://localhost:8081 por defecto)
 // Voz: en Windows se sintetiza un WAV con la voz del sistema, se envía a /api/ai/transcribe

@@ -1,9 +1,9 @@
 // Ruta solo de servidor: genera una ilustración con el modelo FLUX alojado por NVIDIA.
-// .env: NVIDIA_API_KEY y, opcional, NVIDIA_IMAGE_MODEL.
+// .env: EXPO_PUBLIC_NVIDIA_API_KEY y, opcional, NVIDIA_IMAGE_MODEL.
 
 export async function POST(request: Request): Promise<Response> {
-  const key = process.env.NVIDIA_API_KEY;
-  if (!key) return Response.json({ error: 'NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
+  const key = process.env.EXPO_PUBLIC_NVIDIA_API_KEY;
+  if (!key) return Response.json({ error: 'EXPO_PUBLIC_NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
 
   const body = (await request.json().catch(() => null)) as { prompt?: string } | null;
   const prompt = String(body?.prompt ?? '').trim();

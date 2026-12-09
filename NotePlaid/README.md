@@ -211,7 +211,7 @@ Las variables se leen en el servidor, desde el archivo `.env`. **Nunca les ponga
 
 | Variable | Obligatoria | Para qué sirve |
 | --- | --- | --- |
-| `NVIDIA_API_KEY` | Sí | Clave de la API de NVIDIA |
+| `EXPO_PUBLIC_NVIDIA_API_KEY` | Sí | Clave de la API de NVIDIA |
 | `NVIDIA_LLM_BASE_URL` | No | Dirección de la API de chat (por defecto `https://integrate.api.nvidia.com/v1`) |
 | `NVIDIA_LLM_MODEL` | No | Modelo de chat (por defecto `nvidia/nemotron-3-ultra-550b-a55b`) |
 | `NVIDIA_VISION_MODEL` | No | Modelo que lee fotos de ejercicios |
@@ -234,7 +234,7 @@ Consulta [`.env.example`](.env.example) para ver los valores completos.
 | `npm run lint` | Ejecuta el linter |
 | `npx tsc --noEmit` | Comprueba los tipos de TypeScript |
 | `npm test` | Pruebas unitarias |
-| `npm run test:e2e` | Prueba de extremo a extremo de Ideas (necesita el servidor en marcha y `NVIDIA_API_KEY`) |
+| `npm run test:e2e` | Prueba de extremo a extremo de Ideas (necesita el servidor en marcha y `EXPO_PUBLIC_NVIDIA_API_KEY`) |
 
 ## Pruebas
 

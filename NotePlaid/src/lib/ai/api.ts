@@ -18,8 +18,17 @@ export function apiBase(): string {
   throw new Error('Set EXPO_PUBLIC_API_URL to the address of your server.');
 }
 
+const REQUEST_TIMEOUT_MS = 600_000;
+
+/** Corta una petición que no responde, para que la app nunca se quede esperando para siempre. */
+function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  return fetch(url, { ...init, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 export async function chatCompletion(messages: ChatMessage[], opts: { temperature?: number; maxTokens?: number; vision?: boolean; reasoning?: boolean } = {}): Promise<string> {
-  const res = await fetch(`${apiBase()}/api/ai/chat`, {
+  const res = await fetchWithTimeout(`${apiBase()}/api/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, ...opts }),
@@ -37,7 +46,7 @@ export async function transcribeChunk(fileUri: string, language = 'es-ES'): Prom
   // El fetch de Expo solo acepta partes tipo Blob; el antiguo objeto { uri, name, type } de React Native
   // lanza "Unsupported FormDataPart implementation". El File de expo-file-system expone bytes().
   form.append('file', new File(fileUri) as unknown as Blob, 'chunk.wav');
-  const res = await fetch(`${apiBase()}/api/ai/transcribe`, { method: 'POST', body: form });
+  const res = await fetchWithTimeout(`${apiBase()}/api/ai/transcribe`, { method: 'POST', body: form });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data?.error ?? `Transcription failed (${res.status}).`);
   return String(data.text ?? '').trim();

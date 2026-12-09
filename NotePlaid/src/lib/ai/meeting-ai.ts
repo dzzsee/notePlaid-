@@ -32,7 +32,7 @@ export async function cleanTranscript(raw: string, onProgress?: (done: number, t
         { role: 'system', content: CLEAN_SYSTEM },
         { role: 'user', content: pieces[i] },
       ],
-      { temperature: 0, maxTokens: 4000 },
+      { temperature: 0, maxTokens: 4000, reasoning: false },
     );
     // Si el modelo no devuelve nada, se conserva el texto en bruto para no perder contenido.
     out.push(cleaned.trim() || pieces[i]);
@@ -53,7 +53,7 @@ export async function askMeeting(meeting: Meeting, question: string): Promise<st
       ...history,
       { role: 'user', content: question },
     ],
-    { temperature: 0.2, maxTokens: 3000 },
+    { temperature: 0.2, maxTokens: 3000, reasoning: false },
   );
 }
 
@@ -65,7 +65,7 @@ export async function generateArtifact(meeting: Meeting, kind: ArtifactKind): Pr
       { role: 'system', content: ARTIFACT_SYSTEM(kind, transcript) },
       { role: 'user', content: `Create the ${kind} now.` },
     ],
-    { temperature: 0.3, maxTokens: 6000 },
+    { temperature: 0.3, maxTokens: 6000, reasoning: false },
   );
   return parseJsonReply<unknown>(raw);
 }

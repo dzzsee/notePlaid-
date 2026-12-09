@@ -1,5 +1,5 @@
 // Ruta solo de servidor: reenvía las peticiones de chat a NVIDIA NIM para que la clave nunca llegue a la app.
-// Lee NVIDIA_API_KEY, NVIDIA_LLM_BASE_URL, NVIDIA_LLM_MODEL y NVIDIA_VISION_MODEL del .env.
+// Lee EXPO_PUBLIC_NVIDIA_API_KEY, NVIDIA_LLM_BASE_URL, NVIDIA_LLM_MODEL y NVIDIA_VISION_MODEL del .env.
 
 type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | Part[] };
@@ -15,9 +15,9 @@ const imageLength = (m: ChatMessage) =>
   typeof m.content === 'string' ? 0 : m.content.reduce((n, p) => n + (p.type === 'image_url' ? p.image_url.url.length : 0), 0);
 
 export async function POST(request: Request): Promise<Response> {
-  const key = process.env.NVIDIA_API_KEY;
+  const key = process.env.EXPO_PUBLIC_NVIDIA_API_KEY;
   if (!key) {
-    return Response.json({ error: 'NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
+    return Response.json({ error: 'EXPO_PUBLIC_NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
   }
 
   let body: { messages?: ChatMessage[]; temperature?: number; maxTokens?: number; vision?: boolean; reasoning?: boolean };

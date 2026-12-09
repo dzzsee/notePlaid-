@@ -39,6 +39,7 @@ export default function AiModeScreen() {
   const queued = useRef(0);
   const done = useRef(0);
   const finishing = useRef(false);
+  const cancelled = useRef(false);
 
   // Primera mitad del reloj de arena: los trozos que quedan por transcribir después de Parar.
   const reportTranscribing = (id: string) => {
@@ -51,8 +52,8 @@ export default function AiModeScreen() {
     queued.current += 1;
     queue.current = queue.current.then(async () => {
       try {
-        const text = await transcribeChunk(uri, lang === 'en' ? 'en-GB' : 'es-ES');
-        if (text) {
+        const text = cancelled.current ? '' : await transcribeChunk(uri, lang === 'en' ? 'en-GB' : 'es-ES');
+        if (text && !cancelled.current) {
           rawSoFar.current = [rawSoFar.current, text].filter(Boolean).join(' ');
           appendTranscript(id, text);
         }
@@ -79,6 +80,7 @@ export default function AiModeScreen() {
     queued.current = 0;
     done.current = 0;
     finishing.current = false;
+    cancelled.current = false;
     const ok = await start();
     if (!ok) {
       activeId.current = null;
@@ -95,15 +97,26 @@ export default function AiModeScreen() {
     updateMeeting(id, { durationSec: duration, status: 'processing', progress: 0 });
     reportTranscribing(id);
     await queue.current; // todos los trozos transcritos antes de limpiar
+    if (cancelled.current) return;
     try {
       // Segunda mitad del reloj de arena: limpieza, trozo a trozo.
       const clean = await cleanTranscript(rawSoFar.current, (d, total) => updateMeeting(id, { progress: 0.5 + 0.5 * (d / total) }));
-      updateMeeting(id, { cleanTranscript: clean, status: 'ready', progress: null });
+      if (!cancelled.current) updateMeeting(id, { cleanTranscript: clean, status: 'ready', progress: null });
     } catch {
-      updateMeeting(id, { status: 'ready', progress: null, error: t('ai.cleanFailed') });
+      if (!cancelled.current) updateMeeting(id, { status: 'ready', progress: null, error: t('ai.cleanFailed') });
     }
     finishing.current = false;
     activeId.current = null;
+  };
+
+  // Corta el procesado: lo transcrito hasta ahora se conserva y lo que llegue después se descarta.
+  const onCancel = () => {
+    const id = activeId.current;
+    if (!id) return;
+    cancelled.current = true;
+    finishing.current = false;
+    activeId.current = null;
+    updateMeeting(id, { status: 'ready', progress: null });
   };
 
   const confirmDelete = (m: Meeting) => {
@@ -136,6 +149,9 @@ export default function AiModeScreen() {
         ) : (
           <PrimaryButton label={t('ai.start')} icon="mic" onPress={onStart} />
         )}
+        {!recording && meetings.some((m) => m.status === 'processing') ? (
+          <PrimaryButton label={t('ai.cancelProcessing')} icon="close-circle" tone="danger" onPress={onCancel} />
+        ) : null}
       </View>
 
       <SectionLabel icon="construct-outline">{t('ai.tools')}</SectionLabel>

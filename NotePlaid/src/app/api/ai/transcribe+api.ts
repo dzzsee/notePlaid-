@@ -2,7 +2,7 @@
 // Ruta solo de servidor: transcribe un trozo de audio con el ASR Parakeet alojado por NVIDIA.
 //
 // .env (todo opcional salvo la clave):
-//   NVIDIA_API_KEY           compartida con la ruta de chat
+//   EXPO_PUBLIC_NVIDIA_API_KEY           compartida con la ruta de chat
 //   NVIDIA_ASR_FUNCTION_ID   modelo alojado; por defecto parakeet-tdt-0.6b (25 idiomas europeos, incluido es-ES)
 //   NVIDIA_ASR_TRANSPORT     "http" (por defecto) o "grpc"; si gRPC falla, se usa HTTP
 //   NVIDIA_ASR_URL           solo para un contenedor NIM propio, p. ej. http://localhost:9000/v1/audio/transcriptions
@@ -24,10 +24,10 @@ async function viaHttp(url: string, key: string | undefined, file: Blob, languag
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const key = process.env.NVIDIA_ASR_KEY || process.env.NVIDIA_API_KEY;
+  const key = process.env.NVIDIA_ASR_KEY || process.env.EXPO_PUBLIC_NVIDIA_API_KEY;
   const localUrl = process.env.NVIDIA_ASR_URL;
   if (!key && !localUrl) {
-    return Response.json({ error: 'NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
+    return Response.json({ error: 'EXPO_PUBLIC_NVIDIA_API_KEY is not set in .env on the server.' }, { status: 500 });
   }
 
   let form: { get(name: string): unknown };

@@ -1,5 +1,5 @@
-// Server-only route: generates an illustration with NVIDIA's hosted FLUX model.
-// .env: NVIDIA_API_KEY, optional NVIDIA_IMAGE_MODEL.
+// Ruta solo de servidor: genera una ilustración con el modelo FLUX alojado por NVIDIA.
+// .env: NVIDIA_API_KEY y, opcional, NVIDIA_IMAGE_MODEL.
 
 export async function POST(request: Request): Promise<Response> {
   const key = process.env.NVIDIA_API_KEY;

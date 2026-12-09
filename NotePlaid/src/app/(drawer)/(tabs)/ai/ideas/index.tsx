@@ -1,3 +1,4 @@
+// Lista de ideas y caja para empezar una nueva, escrita o por voz.
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -18,7 +19,7 @@ export default function IdeasScreen() {
   const [draft, setDraft] = useState('');
   const dictation = useDictation(lang === 'en' ? 'en' : 'es');
 
-  // The first message travels with the route; the chat screen sends it and shows the reply.
+  // El primer mensaje viaja con la ruta; la pantalla del chat lo envía y muestra la respuesta.
   const start = () => {
     const text = draft.trim();
     if (!text) return;
@@ -28,7 +29,7 @@ export default function IdeasScreen() {
     router.push(`/ai/ideas/${idea.id}?first=${encodeURIComponent(text)}`);
   };
 
-  /** Voice mode: speak the idea; the AI answers in the chat and reads its reply aloud. */
+  /** Modo voz: dices la idea; la IA responde en el chat y lee su respuesta en voz alta. */
   const talk = async () => {
     if (dictation.transcribing) return;
     if (!dictation.recording) {

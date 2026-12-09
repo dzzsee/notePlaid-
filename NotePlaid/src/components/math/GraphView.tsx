@@ -1,3 +1,4 @@
+// Dibuja en SVG la gráfica que calcula el modo matemáticas.
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Path, Text as SvgText } from 'react-native-svg';

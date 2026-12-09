@@ -1,9 +1,10 @@
+// Almacén de reuniones grabadas, guardado en el dispositivo.
 import { useMemo } from 'react';
 import type { Artifact, ChatTurn, Meeting } from './ai/types';
 import { createCollection, newId } from './collection';
 
 function normalize(m: Partial<Meeting> & { id: string }): Meeting {
-  // A meeting left "recording" or "processing" by an app restart can't finish, so mark it as errored.
+  // Una reunión que quedó "recording" o "processing" al reiniciar la app no puede terminar, así que se marca como error.
   const interrupted = m.status === 'recording' || m.status === 'processing';
   return {
     id: m.id,
@@ -26,7 +27,7 @@ export const MeetingsProvider = Provider;
 
 export function useMeetings() {
   const { items, get, add, update, remove } = useCollection();
-  // add, update and remove never change, so these actions keep the same identity between renders.
+  // add, update y remove nunca cambian, así que estas acciones mantienen la misma identidad entre renders.
   const actions = useMemo(
     () => ({
       createMeeting: (title: string) => {

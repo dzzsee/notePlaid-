@@ -1,3 +1,4 @@
+// Contenido del menú lateral.
 import { Ionicons } from '@expo/vector-icons';
 import { DrawerContentScrollView, type DrawerContentComponentProps } from 'expo-router/drawer';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
@@ -10,12 +11,12 @@ import { categories, noteColors, radius, type IconName } from '../lib/theme';
 import { useColors, useThemePref, useThemedStyles, type Palette } from '../lib/theme-context';
 import type { NoteColor } from '../lib/types';
 
-// Each category gets a note color so its dot matches the cards it usually holds.
+// Cada categoría tiene un color de nota para que su punto coincida con las tarjetas que suele tener.
 const CATEGORY_TINT: Record<string, NoteColor> = { general: 'blue', shopping: 'purple', lecture: 'pink', grocery: 'yellow' };
 
 type Row = { key: string; icon: IconName; label: StringKey; path: string; count?: number; active: boolean };
 
-/** Drawer menu: library, AI tools, categories and app settings. */
+/** Menú lateral: biblioteca, herramientas de IA, categorías y ajustes de la app. */
 export function DrawerContent(props: DrawerContentComponentProps) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);

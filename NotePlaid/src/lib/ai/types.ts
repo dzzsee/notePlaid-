@@ -1,10 +1,11 @@
+// Tipos de datos de reuniones, chat y artefactos.
 export type ArtifactKind = 'summary' | 'quiz' | 'infographic' | 'presentation';
 
 export type Artifact = {
   id: string;
   kind: ArtifactKind;
   title: string;
-  /** Parsed JSON matching the kind's schema (see prompts.ts). */
+  /** JSON ya interpretado que sigue el esquema del tipo (ver prompts.ts). */
   content: unknown;
   createdAt: number;
 };
@@ -23,12 +24,12 @@ export type Meeting = {
   startedAt: number;
   durationSec: number;
   status: MeetingStatus;
-  /** Text as the ASR returned it, chunk by chunk. */
+  /** Texto tal como lo devolvió el ASR, trozo a trozo. */
   rawTranscript: string;
-  /** Raw text with fillers removed. Empty until processing finishes. */
+  /** Texto en bruto sin muletillas. Vacío hasta que termina el procesado. */
   cleanTranscript: string;
   chunksDone: number;
-  /** 0–1 while processing after the meeting ends (transcribing the rest, then cleaning); null otherwise. */
+  /** De 0 a 1 mientras se procesa al terminar la reunión (transcribir lo que queda y limpiar); null si no. */
   progress: number | null;
   error: string | null;
   chat: ChatTurn[];

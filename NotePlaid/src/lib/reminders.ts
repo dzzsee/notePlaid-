@@ -1,6 +1,7 @@
+// Recordatorios: permisos, programar y cancelar notificaciones locales.
 import * as Notifications from 'expo-notifications';
 
-// Show reminders as banners even while the app is open.
+// Muestra los recordatorios como banner incluso con la app abierta.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -35,10 +36,10 @@ export async function cancelReminder(reminderId: string | null): Promise<void> {
 
 export type ReminderPreset = 'hour' | 'tonight' | 'tomorrow' | 'nextWeek';
 
-/** Labels come from i18n (`preset.<id>`). */
+/** Los textos vienen de i18n (`preset.<id>`). */
 export const reminderPresets: ReminderPreset[] = ['hour', 'tonight', 'tomorrow', 'nextWeek'];
 
-/** Resolves a preset to a timestamp in the future. */
+/** Convierte un recordatorio predefinido en una fecha futura. */
 export function presetTime(preset: ReminderPreset, now = new Date()): number {
   const d = new Date(now);
   switch (preset) {

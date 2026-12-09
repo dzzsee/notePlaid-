@@ -1,3 +1,4 @@
+// Pantalla principal: lista de notas con búsqueda, filtros, categorías y calendario.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -47,14 +48,14 @@ export default function HomeScreen() {
     return c;
   }, [activeNotes]);
 
-  // Days that have an active reminder, shown as dots in the calendar.
+  // Días con un recordatorio activo, marcados con puntos en el calendario.
   const reminderDays = useMemo(() => {
     const keys = new Set<string>();
     activeNotes.forEach((n) => n.reminderAt && keys.add(dayKey(new Date(n.reminderAt))));
     return keys;
   }, [activeNotes]);
 
-  // Drawer category links arrive as ?category=…; "All notes" arrives without it.
+  // Los enlaces de categoría del menú llegan como ?category=…; "Todas las notas" llega sin él.
   useEffect(() => {
     const c = params.category;
     setCategory(c && categories.some((x) => x.id === c) ? (c as CategoryId) : 'all');

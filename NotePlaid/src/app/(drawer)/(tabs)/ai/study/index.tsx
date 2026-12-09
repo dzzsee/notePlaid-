@@ -1,3 +1,4 @@
+// Crear una rutina de estudio Pomodoro a partir de tu material, y ver las ya creadas.
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -32,7 +33,7 @@ export default function StudyScreen() {
     setBusy(true);
     try {
       const created = await createStudyPlan(buildSource(topics, files), blocks, focus, lang);
-      // One short podcast per block, voiced in the background while the student studies.
+      // Un pódcast corto por bloque, que se genera en segundo plano mientras el estudiante estudia.
       const plan = withPodcast
         ? {
             ...created,

@@ -1,3 +1,4 @@
+// Pantalla del modo IA: grabar reuniones y acceder a las herramientas (ideas, matemáticas, estudio, pódcast).
 import { Ionicons } from '@expo/vector-icons';
 import { File } from 'expo-file-system';
 import { router } from 'expo-router';
@@ -30,16 +31,16 @@ export default function AiModeScreen() {
   const { t, lang } = useI18n();
   const { meetings, createMeeting, updateMeeting, appendTranscript, deleteMeeting } = useMeetings();
 
-  // The meeting being recorded, the raw text so far, and a queue so chunks transcribe in order.
+  // La reunión que se está grabando, el texto en bruto hasta ahora y una cola para transcribir los trozos en orden.
   const activeId = useRef<string | null>(null);
   const rawSoFar = useRef('');
   const queue = useRef<Promise<void>>(Promise.resolve());
-  // Chunk counters drive the processing progress shown by the hourglass.
+  // Los contadores de trozos mueven el progreso del reloj de arena.
   const queued = useRef(0);
   const done = useRef(0);
   const finishing = useRef(false);
 
-  // First half of the hourglass: remaining chunks being transcribed after Stop.
+  // Primera mitad del reloj de arena: los trozos que quedan por transcribir después de Parar.
   const reportTranscribing = (id: string) => {
     if (finishing.current) updateMeeting(id, { progress: 0.5 * (queued.current ? done.current / queued.current : 1) });
   };
@@ -59,9 +60,9 @@ export default function AiModeScreen() {
         updateMeeting(id, { error: e instanceof Error ? e.message : 'Transcription failed.' });
       } finally {
         try {
-          new File(uri).delete(); // audio is discarded; the transcript is what we keep
+          new File(uri).delete(); // el audio se descarta; lo que guardamos es la transcripción
         } catch {
-          // Already gone.
+          // Ya no existe.
         }
         done.current += 1;
         reportTranscribing(id);
@@ -93,9 +94,9 @@ export default function AiModeScreen() {
     finishing.current = true;
     updateMeeting(id, { durationSec: duration, status: 'processing', progress: 0 });
     reportTranscribing(id);
-    await queue.current; // every chunk transcribed before cleaning
+    await queue.current; // todos los trozos transcritos antes de limpiar
     try {
-      // Second half of the hourglass: cleaning, piece by piece.
+      // Segunda mitad del reloj de arena: limpieza, trozo a trozo.
       const clean = await cleanTranscript(rawSoFar.current, (d, total) => updateMeeting(id, { progress: 0.5 + 0.5 * (d / total) }));
       updateMeeting(id, { cleanTranscript: clean, status: 'ready', progress: null });
     } catch {

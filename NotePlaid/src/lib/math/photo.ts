@@ -1,13 +1,14 @@
+// Foto de un ejercicio de matemáticas: hacerla, reducirla y leerla con IA.
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { chatCompletion } from '../ai/api';
 
 export type PhotoResult = { status: 'ok'; uri: string; base64: string } | { status: 'cancelled' } | { status: 'denied' };
 
-/** Longest side sent to the model. Enough to read handwriting while keeping the upload small. */
+/** Lado más largo que se envía al modelo. Basta para leer letra a mano y la subida sigue siendo pequeña. */
 const MAX_SIDE = 1280;
 
-/** Takes or picks a photo of an exercise, then shrinks it to a small JPEG for the vision model. */
+/** Hace o elige una foto de un ejercicio y la reduce a un JPEG pequeño para el modelo de visión. */
 export async function pickExercisePhoto(source: 'camera' | 'library'): Promise<PhotoResult> {
   const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (!perm.granted) return { status: 'denied' };
@@ -26,7 +27,7 @@ export async function pickExercisePhoto(source: 'camera' | 'library'): Promise<P
   return { status: 'ok', uri: saved.uri, base64: saved.base64 };
 }
 
-/** The vision model reads the exercise from the photo and returns it as plain text. */
+/** El modelo de visión lee el ejercicio de la foto y lo devuelve como texto plano. */
 export async function readExerciseFromPhoto(base64: string): Promise<string> {
   const text = await chatCompletion(
     [

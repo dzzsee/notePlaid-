@@ -1,12 +1,12 @@
-// Server-only route: proxies chat requests to NVIDIA NIM so the key never reaches the app.
-// Reads NVIDIA_API_KEY, NVIDIA_LLM_BASE_URL, NVIDIA_LLM_MODEL and NVIDIA_VISION_MODEL from .env.
+// Ruta solo de servidor: reenvía las peticiones de chat a NVIDIA NIM para que la clave nunca llegue a la app.
+// Lee NVIDIA_API_KEY, NVIDIA_LLM_BASE_URL, NVIDIA_LLM_MODEL y NVIDIA_VISION_MODEL del .env.
 
 type Part = { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } };
 type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | Part[] };
 
 const MAX_MESSAGES = 30;
 const MAX_TEXT_CHARS = 60_000;
-// Inline images must stay small; the app resizes photos before sending.
+// Las imágenes incrustadas deben ser pequeñas; la app reduce las fotos antes de enviarlas.
 const MAX_IMAGE_CHARS = 1_500_000;
 
 const textLength = (m: ChatMessage) =>
@@ -46,15 +46,15 @@ export async function POST(request: Request): Promise<Response> {
     model,
     messages,
     temperature: body.temperature ?? 0.2,
-    // Nemotron reasons before answering and that uses tokens too, so allow a generous budget.
+    // Nemotron razona antes de responder y eso también gasta tokens, así que se da un margen generoso.
     max_tokens: Math.min(body.maxTokens ?? 3000, 16000),
-    // Streamed from NVIDIA so long generations never sit on an idle connection.
+    // Se recibe por streaming desde NVIDIA para que las respuestas largas nunca dejen la conexión inactiva.
     stream: true,
     ...(body.reasoning === false ? { chat_template_kwargs: { enable_thinking: false } } : {}),
   });
 
-  // Long answers can take over a minute, longer than the phone waits for a silent
-  // response. Send a space every few seconds (valid before JSON), then the result.
+  // Las respuestas largas pueden tardar más de un minuto, más de lo que el móvil espera una respuesta
+  // sin datos. Se envía un espacio cada pocos segundos (válido antes del JSON) y luego el resultado.
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -74,7 +74,7 @@ export async function POST(request: Request): Promise<Response> {
   return new Response(stream, { headers: { 'Content-Type': 'application/json' } });
 }
 
-/** Calls NIM and joins the streamed answer. Retries once if the network drops. */
+/** Llama a NIM y une la respuesta recibida por streaming. Reintenta una vez si se cae la red. */
 async function complete(url: string, key: string, payload: string, attempt = 1): Promise<string> {
   try {
     const res = await fetch(url, {

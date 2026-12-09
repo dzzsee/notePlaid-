@@ -1,3 +1,4 @@
+// Historial de versiones de una nota, con opción de restaurar.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';

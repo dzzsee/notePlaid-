@@ -1,3 +1,4 @@
+// Elige las voces del dispositivo para los dos presentadores.
 import * as Speech from 'expo-speech';
 
 export type HostVoices = { A: string | undefined; B: string | undefined };
@@ -5,8 +6,8 @@ export type HostVoices = { A: string | undefined; B: string | undefined };
 const cache = new Map<string, Promise<HostVoices>>();
 
 /**
- * Picks one device voice per host, preferring "Enhanced" quality.
- * If the device has only one voice for the language, both hosts share it and differ by pitch.
+ * Elige una voz del dispositivo por presentador, con preferencia por la calidad "Enhanced".
+ * Si el dispositivo solo tiene una voz para el idioma, los dos la comparten y se distinguen por el tono.
  */
 export function hostVoices(lang: 'es' | 'en'): Promise<HostVoices> {
   let found = cache.get(lang);

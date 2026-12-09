@@ -1,3 +1,4 @@
+// Formato de fechas, horas y duraciones en español e inglés.
 import type { Lang } from './i18n';
 
 const DAYS: Record<Lang, string[]> = {
@@ -19,7 +20,7 @@ const WEEKDAY_LETTERS: Record<Lang, string[]> = {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Seconds as mm:ss. */
+/** Segundos en formato mm:ss. */
 export const clock = (sec: number) => `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -29,18 +30,18 @@ export const weekdayLetters = (lang: Lang = 'en') => WEEKDAY_LETTERS[lang];
 
 export const monthLabel = (d: Date, lang: Lang = 'en') => `${cap(MONTHS[lang][d.getMonth()])} ${d.getFullYear()}`;
 
-/** e.g. "Monday, 7 December" / "Lunes, 7 de diciembre". */
+/** p. ej. "Monday, 7 December" / "Lunes, 7 de diciembre". */
 export function fullDate(d: Date, lang: Lang = 'en'): string {
   return lang === 'es'
     ? `${cap(DAYS_LONG.es[d.getDay()])}, ${d.getDate()} de ${MONTHS.es[d.getMonth()]}`
     : `${DAYS_LONG.en[d.getDay()]}, ${d.getDate()} ${MONTHS.en[d.getMonth()]}`;
 }
 
-/** e.g. "Mon 7 Dec" / "Lun 7 dic". */
+/** p. ej. "Mon 7 Dec" / "Lun 7 dic". */
 export const longDate = (d: Date, lang: Lang = 'en') =>
   `${DAYS[lang][d.getDay()]} ${d.getDate()} ${MONTHS[lang][d.getMonth()].slice(0, 3)}`;
 
-/** e.g. "7 Dec" / "7 dic". */
+/** p. ej. "7 Dec" / "7 dic". */
 export const shortDate = (ts: number, lang: Lang = 'en') => {
   const d = new Date(ts);
   return `${d.getDate()} ${MONTHS[lang][d.getMonth()].slice(0, 3)}`;
@@ -49,7 +50,7 @@ export const shortDate = (ts: number, lang: Lang = 'en') => {
 export const sameDay = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** Returns the Sun–Sat week that contains `date`. */
+/** Devuelve la semana de domingo a sábado que contiene `date`. */
 export function weekOf(date: Date): Date[] {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);
@@ -66,7 +67,7 @@ export function formatDateTime(ts: number): string {
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** Stable key for a calendar day, used to mark days with reminders. */
+/** Clave estable para un día del calendario; se usa para marcar los días con recordatorios. */
 export const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 export function formatReminder(ts: number, lang: Lang = 'en'): string {
@@ -74,7 +75,7 @@ export function formatReminder(ts: number, lang: Lang = 'en'): string {
   return `${longDate(d, lang)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** Greeting key for the time of day. */
+/** Clave del saludo según la hora del día. */
 export function greetingKey(now = new Date()): 'greet.morning' | 'greet.afternoon' | 'greet.evening' {
   const h = now.getHours();
   return h < 12 ? 'greet.morning' : h < 19 ? 'greet.afternoon' : 'greet.evening';

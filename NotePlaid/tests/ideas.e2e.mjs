@@ -1,8 +1,8 @@
-// End-to-end check of the Ideas flow against the running app server (needs NVIDIA_API_KEY in .env).
-//   npx expo start            (in another terminal)
-//   npm run test:e2e          (API_URL defaults to http://localhost:8081)
-// Voice: on Windows a speech WAV is synthesised with the system voice, sent to /api/ai/transcribe,
-// and the words go to /api/ai/chat exactly as the app sends them (ideaMessages + IDEA_OPTIONS).
+// Prueba de extremo a extremo del flujo de Ideas contra el servidor de la app en marcha (necesita NVIDIA_API_KEY en .env).
+//   npx expo start            (en otra terminal)
+//   npm run test:e2e          (API_URL es http://localhost:8081 por defecto)
+// Voz: en Windows se sintetiza un WAV con la voz del sistema, se envía a /api/ai/transcribe
+// y las palabras van a /api/ai/chat igual que las envía la app (ideaMessages + IDEA_OPTIONS).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync } from 'node:fs';
@@ -30,20 +30,20 @@ async function chat(messages) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ messages, ...IDEA_OPTIONS }),
   });
-  const data = JSON.parse(await res.text()); // the body starts with keep-alive spaces
+  const data = JSON.parse(await res.text()); // el cuerpo empieza con espacios para mantener viva la conexión
   assert.ok(res.ok && !data.error, `chat failed (${res.status}): ${data.error}`);
   assert.ok(String(data.content).trim(), 'empty reply');
   return String(data.content).trim();
 }
 
-/** Every heading must appear, plus at least one question for the user to think about. */
+/** Deben aparecer todos los títulos, y al menos una pregunta para que el usuario piense. */
 function assertSections(reply, lang) {
   const plain = reply.toLowerCase();
   for (const h of IDEA_SECTIONS[lang]) assert.ok(plain.includes(h.toLowerCase()), `missing section "${h}" in:\n${reply.slice(0, 400)}`);
   assert.ok(reply.includes('?'), 'no questions in the reply');
 }
 
-/** Windows only: speaks `text` into a 16 kHz mono 16-bit WAV, the format the app records on iOS. */
+/** Solo Windows: dice `text` en un WAV de 16 kHz, mono y 16 bits, el formato que la app graba en iOS. */
 function synthesize(text, culture) {
   const file = join(tmpdir(), `noteplaid-e2e-${Date.now()}.wav`);
   const ps = `Add-Type -AssemblyName System.Speech
@@ -74,7 +74,7 @@ if (process.platform === 'win32') {
     try {
       file = synthesize(spokenIdea, 'es');
     } catch {
-      // No Spanish voice installed: fall back to English.
+      // Sin voz en español instalada: se usa la inglesa.
       lang = 'en';
       spokenIdea = 'I want an app that reminds me to drink water depending on how hot it is in my city.';
       file = synthesize(spokenIdea, 'en');
@@ -88,7 +88,7 @@ if (process.platform === 'win32') {
       assert.ok(res.ok, `transcribe failed (${res.status}): ${data.error}`);
       const heard = String(data.text ?? '').toLowerCase();
       assert.ok(heard.includes(lang === 'es' ? 'agua' : 'water'), `unexpected transcript: "${data.text}"`);
-      spokenIdea = String(data.text).trim(); // what the app would send
+      spokenIdea = String(data.text).trim(); // lo que enviaría la app
       console.log(`   heard: "${spokenIdea}"`);
     } finally {
       rmSync(file, { force: true });

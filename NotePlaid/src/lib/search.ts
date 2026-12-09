@@ -1,3 +1,4 @@
+// Búsqueda, filtros y orden de la lista de notas.
 import { sameDay } from './format';
 import type { CategoryId, Note, NoteColor } from './types';
 
@@ -27,13 +28,13 @@ export type SearchInput = {
   notes: Note[];
   query: string;
   category: CategoryId | 'all';
-  /** A single day picked in the week strip or month grid, or null for all days. */
+  /** Un día elegido en la tira semanal o en la cuadrícula del mes, o null para todos los días. */
   day: Date | null;
   filters: SearchFilters;
   now?: Date;
 };
 
-/** Number of filters that differ from the defaults, shown as a badge. */
+/** Número de filtros distintos de los valores por defecto, que se muestra como insignia. */
 export function activeFilterCount(f: SearchFilters): number {
   let n = 0;
   if (f.colors.length) n++;
@@ -54,12 +55,12 @@ function inRange(updatedAt: number, range: RangeFilter, now: Date): boolean {
   return updatedAt >= cutoff;
 }
 
-/** Text match across title, body and checklist items. Case and accent insensitive. */
+/** Busca el texto en el título, el cuerpo y los elementos de lista. No distingue mayúsculas ni tildes. */
 function matchesQuery(n: Note, query: string): boolean {
   if (!query) return true;
   const norm = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const text = norm(`${n.title}\n${n.body}\n${(n.checklist ?? []).map((i) => i.text).join('\n')}`);
-  // Every word must appear, so "milk eggs" finds notes containing both.
+  // Tienen que aparecer todas las palabras, así que "leche huevos" encuentra las notas que tienen las dos.
   return norm(query)
     .split(/\s+/)
     .filter(Boolean)
@@ -86,6 +87,6 @@ export function searchNotes({ notes, query, category, day, filters, now = new Da
     oldest: (a, b) => a.updatedAt - b.updatedAt,
     title: (a, b) => (a.title || 'Untitled').localeCompare(b.title || 'Untitled'),
   };
-  // Pinned notes always come first, then the chosen order.
+  // Las notas fijadas siempre van primero; después, el orden elegido.
   return results.sort((a, b) => Number(b.pinned) - Number(a.pinned) || bySort[filters.sort](a, b));
 }

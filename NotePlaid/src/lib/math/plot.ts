@@ -1,10 +1,11 @@
+// Prepara los puntos de la gráfica para dibujarlos: trozos, rango y marcas de los ejes.
 import type { GraphPoint } from './solver';
 
 export type Point = { x: number; y: number };
-/** A curve split wherever the model reported an undefined point or a jump off the plot. */
+/** Una curva partida allí donde el modelo indicó un punto no definido o un salto fuera de la gráfica. */
 export type Segments = Point[][];
 
-/** Turns the model's computed points into drawable pieces. No expression is evaluated here. */
+/** Convierte los puntos calculados por el modelo en trozos que se pueden dibujar. Aquí no se evalúa ninguna expresión. */
 export function toSegments(points: GraphPoint[]): Segments {
   const segments: Segments = [];
   let current: Point[] = [];
@@ -17,7 +18,7 @@ export function toSegments(points: GraphPoint[]): Segments {
       continue;
     }
     const pt = { x: p.x, y: p.y };
-    // A huge jump between neighbours usually means an asymptote, so start a new piece.
+    // Un salto enorme entre vecinos suele indicar una asíntota, así que se empieza un trozo nuevo.
     if (prev && Math.abs(pt.y - prev.y) > (Math.abs(prev.y) + 1) * 20) {
       if (current.length > 1) segments.push(current);
       current = [];
@@ -29,7 +30,7 @@ export function toSegments(points: GraphPoint[]): Segments {
   return segments;
 }
 
-/** A y-range that fits every curve, ignoring extreme outliers. */
+/** Un rango de y que abarca todas las curvas, sin contar valores extremos. */
 export function yRange(curves: Segments[]): { yMin: number; yMax: number } {
   const ys = curves.flat(2).map((p) => p.y).sort((a, b) => a - b);
   if (ys.length === 0) return { yMin: -10, yMax: 10 };
@@ -45,7 +46,7 @@ export function yRange(curves: Segments[]): { yMin: number; yMax: number } {
   return { yMin, yMax };
 }
 
-/** Round step for axis ticks, such as 1, 2, 5, 10 × 10^n. */
+/** Paso redondo para las marcas del eje, como 1, 2, 5, 10 × 10^n. */
 export function niceStep(span: number, targetTicks = 6): number {
   const raw = span / targetTicks;
   const pow = Math.pow(10, Math.floor(Math.log10(raw)));

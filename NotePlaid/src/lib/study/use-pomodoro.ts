@@ -1,3 +1,4 @@
+// Hook del temporizador Pomodoro.
 import * as Notifications from 'expo-notifications';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -8,8 +9,8 @@ const TAG = 'noteplaid-pomodoro';
 export type Phase = 'focus' | 'break';
 
 /**
- * Pomodoro timer based on an end timestamp, so it stays accurate even if ticks are delayed.
- * A local notification announces the end of each phase.
+ * Temporizador Pomodoro basado en la hora de fin, así que sigue siendo exacto aunque los ticks se retrasen.
+ * Una notificación local avisa del final de cada fase.
  */
 export function usePomodoro(onFinish: (phase: Phase) => void) {
   const [phase, setPhase] = useState<Phase>('focus');
@@ -76,7 +77,7 @@ export function usePomodoro(onFinish: (phase: Phase) => void) {
         clearInterval(id);
         setRunning(false);
         setTotal(0);
-        notification.current = null; // let it fire
+        notification.current = null; // se deja que salte
         deactivateKeepAwake(TAG).catch(() => undefined);
         finish.current(phase);
       }

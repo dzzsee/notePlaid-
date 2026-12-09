@@ -1,7 +1,8 @@
+// Almacén genérico: lista guardada en el dispositivo y compartida con contexto de React.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-/** A persisted list of items with ids, shared through context. Used by meetings, ideas, study plans and podcasts. */
+/** Lista de elementos con id guardada en el dispositivo y compartida por contexto. La usan reuniones, ideas, planes de estudio y pódcasts. */
 export function createCollection<T extends { id: string }>(storageKey: string, onLoad: (item: T) => T = (i) => i) {
   type Value = {
     items: T[];

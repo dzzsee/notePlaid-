@@ -1,3 +1,4 @@
+// Chat sobre una idea: la IA la analiza y se sigue la conversación, también por voz.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
@@ -20,7 +21,7 @@ export default function IdeaScreen() {
   const styles = useThemedStyles(makeStyles);
   const { t, lang } = useI18n();
   const language = lang === 'en' ? 'en' : 'es';
-  // `voice=1` comes from the voice button on the list: the first reply is spoken too.
+  // `voice=1` viene del botón de voz de la lista: la primera respuesta también se lee en voz alta.
   const { id, first, voice } = useLocalSearchParams<{ id: string; first?: string; voice?: string }>();
   const { get, update } = useIdeas();
   const { createNote } = useNotes();
@@ -32,15 +33,15 @@ export default function IdeaScreen() {
   const dictation = useDictation(language);
   const { recording, transcribing, getLevel } = dictation;
   const thinkProgress = useEstimatedProgress(thinking || transcribing, 15000);
-  // The first message from the list screen is sent once; a failed one is put back in the box instead.
+  // El primer mensaje de la lista se envía una sola vez; si falla, vuelve a la caja de texto.
   const started = useRef(false);
 
-  // Stop any spoken reply when leaving the screen.
+  // Para la lectura en voz alta al salir de la pantalla.
   useEffect(() => () => {
     Speech.stop().catch(() => undefined);
   }, []);
 
-  // The TTS engine has a maximum input length, so long replies are read piece by piece.
+  // El motor de voz tiene un límite de texto, así que las respuestas largas se leen por trozos.
   const speak = (pieces: string[]) => {
     const [head, ...rest] = pieces;
     if (head) Speech.speak(head, { language: language === 'en' ? 'en-GB' : 'es-ES', onDone: () => speak(rest) });
@@ -69,7 +70,7 @@ export default function IdeaScreen() {
     if (started.current || !first || !idea || idea.turns.length > 0) return;
     started.current = true;
     ask(String(first));
-    // ask reads the latest idea from props each render; the ref makes this run once.
+    // ask lee la idea más reciente de las props en cada render; el ref hace que esto se ejecute una vez.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [first, idea]);
 
@@ -89,11 +90,11 @@ export default function IdeaScreen() {
     ask(text);
   };
 
-  /** Tap once to start speaking, tap again to stop: the words are transcribed and sent as a message. */
+  /** Un toque empieza a escuchar y otro lo para: las palabras se transcriben y se envían como mensaje. */
   const toggleVoice = async () => {
     if (transcribing) return;
     if (!recording) {
-      // Silence the AI first, or the microphone records its voice.
+      // Primero calla a la IA, o el micrófono grabaría su voz.
       await Speech.stop().catch(() => undefined);
       if (!(await dictation.begin())) Alert.alert(t('ai.micOffTitle'), t('ai.micOffBody'));
       return;
@@ -112,7 +113,7 @@ export default function IdeaScreen() {
     setVoiceMode(!voiceMode);
   };
 
-  /** Saves the whole conversation as a note and opens it. */
+  /** Guarda toda la conversación como nota y la abre. */
   const saveNote = () => {
     if (!idea.turns.length) return;
     const noteId = createNote({ title: idea.title, body: conversationText(idea.turns, t('ideas.you'), t('ideas.ai')) });

@@ -1,3 +1,4 @@
+// Menú lateral (drawer) que envuelve toda la app.
 import { Drawer } from 'expo-router/drawer';
 import { useWindowDimensions } from 'react-native';
 import { DrawerContent } from '../../components/DrawerContent';
@@ -13,7 +14,7 @@ export default function DrawerLayout() {
         headerShown: false,
         drawerType: 'front',
         swipeEdgeWidth: 32,
-        // 82% of the screen on phones, capped so tablets don't get a huge panel.
+        // 82 % de la pantalla en móviles, con un máximo para que en tabletas el panel no sea enorme.
         drawerStyle: { backgroundColor: colors.surface, width: Math.min(width * 0.82, 340) },
         overlayColor: 'rgba(0,0,0,0.4)',
         sceneStyle: { backgroundColor: colors.background },

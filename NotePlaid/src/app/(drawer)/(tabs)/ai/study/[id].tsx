@@ -1,3 +1,4 @@
+// Sesión de estudio: temporizador Pomodoro por bloques, con pódcast opcional por bloque.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';

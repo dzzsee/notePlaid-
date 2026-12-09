@@ -1,38 +1,39 @@
+// Tamaños adaptados a la pantalla (móvil, móvil grande, tableta).
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 /**
- * Breakpoints, like CSS media queries:
- *   compact  < 430pt  (most phones)
- *   regular  430–767pt (large phones, split view)
- *   wide     ≥ 768pt  (tablets)
+ * Puntos de corte, como las media queries de CSS:
+ *   compact  < 430pt  (la mayoría de móviles)
+ *   regular  430–767pt (móviles grandes, pantalla dividida)
+ *   wide     ≥ 768pt  (tabletas)
  */
 export type Breakpoint = 'compact' | 'regular' | 'wide';
 
-/** Width the base sizes were designed for. */
+/** Ancho para el que se diseñaron los tamaños base. */
 const DESIGN_WIDTH = 390;
-/** Content never grows past this width, so wide screens don't stretch rows. */
+/** El contenido nunca pasa de este ancho, para que en pantallas anchas las filas no se estiren. */
 const MAX_CONTENT_WIDTH = 640;
 
 export type Responsive = {
   width: number;
   height: number;
   bp: Breakpoint;
-  /** Horizontal page margin: 5% of the screen, kept between 12 and 32pt. */
+  /** Margen horizontal de la página: 5 % de la pantalla, entre 12 y 32pt. */
   gutter: number;
-  /** Width of the centred content column. */
+  /** Ancho de la columna de contenido centrada. */
   contentWidth: number;
-  /** `p` percent of the screen width. */
+  /** `p` por ciento del ancho de la pantalla. */
   pct: (p: number) => number;
-  /** `p` percent of the screen height. */
+  /** `p` por ciento del alto de la pantalla. */
   vh: (p: number) => number;
-  /** Scales a size designed for a 390pt screen, clamped to ±30%. */
+  /** Escala un tamaño diseñado para una pantalla de 390pt, limitado a ±30 %. */
   scale: (size: number) => number;
 };
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-/** Returns the same object until the window size changes, so it is safe in hook dependencies. */
+/** Devuelve el mismo objeto mientras no cambie el tamaño de la ventana, así que se puede usar en dependencias de hooks. */
 export function useResponsive(): Responsive {
   const { width, height } = useWindowDimensions();
   return useMemo(

@@ -1,3 +1,4 @@
+// Almacén de rutinas de estudio y llamadas a la IA para crear el plan, el examen y su análisis.
 import { chatCompletion, parseJsonReply } from '../ai/api';
 import { createCollection, newId } from '../collection';
 
@@ -9,7 +10,7 @@ export type StudyBlock = {
   flashcards: { front: string; back: string }[];
   activity: string;
   done: boolean;
-  /** Podcast made for this block, when the routine was created with podcasts. */
+  /** Pódcast hecho para este bloque, cuando la rutina se creó con pódcasts. */
   podcastId?: string;
 };
 
@@ -43,7 +44,7 @@ export const { Provider: StudyProvider, useCollection: useStudyPlans } = createC
 
 export const BREAK_MIN = 5;
 export const LONG_BREAK_MIN = 15;
-/** Pomodoro: a long break after every fourth focus block. */
+/** Pomodoro: un descanso largo después de cada cuarto bloque de concentración. */
 export const breakAfter = (blockIndex: number) => ((blockIndex + 1) % 4 === 0 ? LONG_BREAK_MIN : BREAK_MIN);
 
 const LANGUAGE = { es: 'Spanish', en: 'English' };
@@ -105,7 +106,7 @@ Reply with ONE JSON object only:
   return questions;
 }
 
-/** Answers are the chosen option index for choice questions, or free text for open ones. */
+/** Las respuestas son el índice de la opción elegida en las preguntas de opciones, o texto libre en las abiertas. */
 export async function analyzeExam(questions: QuizQuestion[], answers: (number | string)[], lang: 'es' | 'en'): Promise<Analysis> {
   const sheet = questions.map((q, i) => {
     const a = answers[i];

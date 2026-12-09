@@ -1,3 +1,4 @@
+// Almacén de ideas y llamada a la IA que las revisa.
 import { chatCompletion } from '../ai/api';
 import type { ChatTurn } from '../ai/types';
 import { createCollection, newId } from '../collection';
@@ -19,7 +20,7 @@ export const newIdea = (firstMessage: string): Idea => ({
   turns: [],
 });
 
-/** Reviews the user's idea: strengths, weaknesses, rhetorical questions, expansion and improvements. */
+/** Revisa la idea del usuario: puntos fuertes y débiles, preguntas para pensar, ampliación y mejoras. */
 export async function reviewIdea(turns: ChatTurn[], message: string, lang: 'es' | 'en'): Promise<string> {
   const reply = await chatCompletion(ideaMessages(turns, message, lang), IDEA_OPTIONS);
   return reply.trim();

@@ -1,4 +1,4 @@
-// Run with `npm test` (node --test). Node strips the TypeScript types when importing text.ts.
+// Se ejecuta con `npm test` (node --test). Node quita los tipos de TypeScript al importar text.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { conversationText, fitHistory, ideaMessages, ideaSystemPrompt, speechChunks } from '../src/lib/ideas/text.ts';
@@ -24,7 +24,7 @@ test('fitHistory always keeps the idea and the newest pairs, in order, as whole 
 
 test('fitHistory stays under the character budget', () => {
   const turns = [0, 1, 2, 3].flatMap((n) => pair(n, 100));
-  const kept = fitHistory(turns, 10, 450); // room for the idea pair and one more pair
+  const kept = fitHistory(turns, 10, 450); // sitio para el par de la idea y un par más
   assert.equal(kept.reduce((n, t) => n + t.content.length, 0) <= 450, true);
   assert.deepEqual(kept.map((t) => t.content.slice(0, 2)), ['u0', 'a0', 'u3', 'a3']);
 });
@@ -60,7 +60,7 @@ test('ideaMessages stays under the chat server limits (30 messages, 60 000 chars
   assert.ok(msgs.length <= 30, `${msgs.length} messages`);
   assert.ok(chars <= 60_000, `${chars} chars`);
   assert.equal(msgs[0].role, 'system');
-  assert.equal(msgs[1].content.slice(0, 2), 'u0'); // the original idea is never dropped
+  assert.equal(msgs[1].content.slice(0, 2), 'u0'); // la idea original nunca se descarta
   assert.equal(msgs.at(-1).role, 'user');
 });
 

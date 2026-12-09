@@ -1,3 +1,4 @@
+// Adjuntos de una nota: dibujos e ilustraciones generadas con IA.
 import { Image, Modal, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useState } from 'react';
 import { generateIllustration, mediaFile } from '../../lib/ai/media';
@@ -13,7 +14,7 @@ type ListProps = {
   onRemove: (a: Attachment) => void;
 };
 
-/** Drawings and illustrations shown under the note text. */
+/** Dibujos e ilustraciones que se muestran bajo el texto de la nota. */
 export function AttachmentList({ attachments, onEditDrawing, onRemove }: ListProps) {
   const { t } = useI18n();
   const { width } = useWindowDimensions();
@@ -44,7 +45,7 @@ type PromptProps = {
   onClose: () => void;
 };
 
-/** Asks what to illustrate, then generates it. Mount it only while open. */
+/** Pregunta qué ilustrar y lo genera. Móntalo solo mientras está abierto. */
 export function IllustrationPrompt({ initial, onCreated, onClose }: PromptProps) {
   const { t } = useI18n();
   const [idea, setIdea] = useState(initial);

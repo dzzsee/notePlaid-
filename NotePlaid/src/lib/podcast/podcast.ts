@@ -1,10 +1,11 @@
+// Almacén de pódcasts y generación del guion a dos voces con IA.
 import { chatCompletion, parseJsonReply } from '../ai/api';
 import { createCollection, newId } from '../collection';
 
 export type PodcastLine = {
   speaker: 'A' | 'B';
   text: string;
-  /** Unused now that the device voices speak the line; kept so old saved episodes still load. */
+  /** Ya no se usa porque las voces del dispositivo leen las líneas; se mantiene para que carguen los episodios antiguos. */
   audio: string | null;
 };
 
@@ -20,7 +21,7 @@ export type Podcast = {
 };
 
 export const { Provider: PodcastProvider, useCollection: usePodcasts } = createCollection<Podcast>('noteplaid:podcasts:v1', (p) =>
-  // Generation cannot resume after the app closes.
+  // La generación no puede continuar después de cerrar la app.
   p.status === 'writing' || p.status === 'voicing' ? { ...p, status: 'error', error: 'Interrupted' } : p,
 );
 
@@ -28,7 +29,7 @@ export type Length = 'short' | 'medium' | 'long';
 const LINES: Record<Length, number> = { short: 12, medium: 24, long: 40 };
 const MAX_LINE = 420;
 
-/** The TTS endpoint takes short inputs, so long turns are split at sentence ends. */
+/** El endpoint de voz acepta textos cortos, así que los turnos largos se cortan al final de las frases. */
 function splitLine(text: string): string[] {
   const out: string[] = [];
   let rest = text.trim();
@@ -45,8 +46,8 @@ function splitLine(text: string): string[] {
 
 async function writeScript(source: string, length: Length, lang: 'es' | 'en') {
   const names = lang === 'es' ? { a: 'Isabela', b: 'Diego', language: 'Spanish' } : { a: 'Aria', b: 'Jason', language: 'English' };
-  // Reasoning is off: the model otherwise spends the token budget thinking and returns no JSON.
-  // One retry covers an occasional prose or empty reply.
+  // El razonamiento va desactivado: si no, el modelo gasta los tokens pensando y no devuelve JSON.
+  // Un reintento cubre alguna respuesta en prosa o vacía.
   for (let attempt = 1; ; attempt++) {
     try {
       return await requestScript(source, length, lang, names);
@@ -86,8 +87,8 @@ Reply with ONE JSON object only: {"title": string, "lines": [{"speaker": "A" | "
 type Store = ReturnType<typeof usePodcasts>;
 
 /**
- * Creates a podcast in the background: writes the script, then voices it line by line.
- * Returns the id right away so the screen can show progress.
+ * Crea un pódcast en segundo plano: escribe el guion y luego le pone voz línea a línea.
+ * Devuelve el id enseguida para que la pantalla pueda mostrar el progreso.
  */
 export function startPodcast(store: Pick<Store, 'add' | 'update'>, source: string, length: Length, lang: 'es' | 'en'): string {
   const id = newId();
@@ -96,7 +97,7 @@ export function startPodcast(store: Pick<Store, 'add' | 'update'>, source: strin
   (async () => {
     try {
       const script = await writeScript(source, length, lang);
-      // Voices are the device's own (expo-speech), so the script is ready as soon as it is written.
+      // Las voces son las del propio dispositivo (expo-speech), así que el guion está listo en cuanto se escribe.
       store.update(id, { title: script.title, lines: script.lines, status: 'ready', progress: 1 });
     } catch (e) {
       store.update(id, { status: 'error', error: e instanceof Error ? e.message : 'Failed' });

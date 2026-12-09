@@ -1,3 +1,4 @@
+// Almacén de notas: crear, editar, versiones, papelera y recordatorios. Se guarda en el dispositivo.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
@@ -36,7 +37,7 @@ type NotesContextValue = {
 
 const NotesContext = createContext<NotesContextValue | null>(null);
 
-/** Fills fields added after a note was first stored, so old data keeps working. */
+/** Rellena los campos añadidos después de guardar la nota por primera vez, para que los datos antiguos sigan funcionando. */
 function normalize(n: Partial<Note> & { id: string }): Note {
   return {
     id: n.id,
@@ -81,7 +82,7 @@ function seedNotes(): Note[] {
 export function NotesProvider({ children }: { children: ReactNode }) {
   const [notes, setNotes] = useState<Note[]>([]);
   const [ready, setReady] = useState(false);
-  // Latest notes for callbacks that need to read state without re-subscribing.
+  // Últimas notas, para los callbacks que necesitan leer el estado sin volver a suscribirse.
   const notesRef = useRef<Note[]>([]);
   notesRef.current = notes;
 
@@ -120,7 +121,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
           (patch.title !== undefined && patch.title !== n.title) ||
           (patch.body !== undefined && patch.body !== n.body) ||
           (patch.checklist !== undefined && JSON.stringify(patch.checklist) !== JSON.stringify(n.checklist));
-        // Before overwriting content, keep the previous state as a version.
+        // Antes de sobrescribir el contenido, se guarda el estado anterior como versión.
         const versions = contentChanged ? [snapshot(n), ...n.versions].slice(0, MAX_VERSIONS) : n.versions;
         return { ...n, ...patch, versions, updatedAt: Date.now() };
       }),
@@ -152,7 +153,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         if (n.id !== id) return n;
         const v = n.versions.find((ver) => ver.id === versionId);
         if (!v) return n;
-        // Restoring is itself a change, so the current content becomes a version too.
+        // Restaurar también es un cambio, así que el contenido actual pasa a ser una versión.
         const versions = [snapshot(n), ...n.versions].slice(0, MAX_VERSIONS);
         return { ...n, title: v.title, body: v.body, checklist: v.checklist, versions, updatedAt: Date.now() };
       }),
@@ -191,7 +192,7 @@ export function useNotes() {
   return ctx;
 }
 
-/** Turns plain text lines into checklist items. */
+/** Convierte líneas de texto plano en elementos de lista. */
 export function textToChecklist(body: string): ChecklistItem[] {
   const lines = body
     .split('\n')
@@ -201,7 +202,7 @@ export function textToChecklist(body: string): ChecklistItem[] {
   return source.map((text) => ({ id: newId(), text, done: false }));
 }
 
-/** Turns checklist items back into plain text lines. */
+/** Convierte los elementos de lista de nuevo en líneas de texto plano. */
 export function checklistToText(items: ChecklistItem[]): string {
   return items.map((i) => i.text).filter(Boolean).join('\n');
 }

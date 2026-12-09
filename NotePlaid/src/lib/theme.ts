@@ -1,3 +1,4 @@
+// Paletas de colores, iconos de categoría, espaciado y radios.
 import type { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import type { CategoryId, NoteColor } from './types';
@@ -8,13 +9,13 @@ export type Palette = {
   text: string;
   muted: string;
   border: string;
-  /** Strong fill for selected chips, the FAB and the active day. */
+  /** Relleno intenso para chips seleccionados, el botón flotante y el día activo. */
   accent: string;
-  /** Text and icons placed on top of `accent`. */
+  /** Texto e iconos que van encima de `accent`. */
   onAccent: string;
   danger: string;
   success: string;
-  /** Quiet fill for icon buttons, inputs and inactive chips. */
+  /** Relleno suave para botones de icono, campos y chips inactivos. */
   subtle: string;
 };
 
@@ -45,7 +46,7 @@ export const palettes: Record<'light' | 'dark', Palette> = {
   },
 };
 
-// Note card colors stay pastel in both themes, so card text keeps dark ink.
+// Los colores de las tarjetas siguen siendo pastel en ambos temas, así que el texto de las tarjetas es oscuro.
 export const noteColors: Record<NoteColor, string> = {
   blue: '#CFE3FF',
   pink: '#FFD1DC',
@@ -55,7 +56,7 @@ export const noteColors: Record<NoteColor, string> = {
   orange: '#FFD6BC',
 };
 
-/** Ionicons names. Labels come from i18n (`category.<id>`). */
+/** Nombres de Ionicons. Los textos vienen de i18n (`category.<id>`). */
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export const categories: { id: CategoryId; icon: IconName }[] = [
@@ -67,5 +68,5 @@ export const categories: { id: CategoryId; icon: IconName }[] = [
 
 export const categoryIcon = (id: CategoryId): IconName => categories.find((c) => c.id === id)?.icon ?? 'document-text-outline';
 
-/** Shared spacing and radius scale (4pt grid). */
+/** Escala común de espaciado y radios (rejilla de 4pt). */
 export const radius = { sm: 10, md: 14, lg: 20, pill: 999 };

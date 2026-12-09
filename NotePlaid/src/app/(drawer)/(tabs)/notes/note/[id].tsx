@@ -1,3 +1,4 @@
+// Editor de una nota: texto o lista, dibujos, ilustraciones, recordatorio, categoría y exportación.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -26,7 +27,7 @@ import { deleteMedia } from '../../../../../lib/ai/media';
 const COLOR_IDS = Object.keys(noteColors) as NoteColor[];
 const SAVE_DELAY_MS = 700;
 
-// The editor always sits on a pastel note color, so its ink is fixed dark in both themes.
+// El editor siempre está sobre un color pastel, así que su tinta es oscura en ambos temas.
 const INK = '#111111';
 const INK_SOFT = 'rgba(17,17,17,0.55)';
 const GLASS = 'rgba(255,255,255,0.55)';
@@ -45,17 +46,17 @@ export default function NoteEditor() {
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
-  // 'new' opens an empty pad; an attachment opens it for editing.
+  // 'new' abre un bloc vacío; un adjunto lo abre para editarlo.
   const [pad, setPad] = useState<'new' | DrawingAttachment | null>(null);
   const [illustrating, setIllustrating] = useState(false);
-  // Read at unmount: a note with only a drawing or picture is not empty.
+  // Se lee al desmontar: una nota que solo tiene un dibujo o una imagen no está vacía.
   const hasAttachments = useRef(false);
   hasAttachments.current = (note?.attachments.length ?? 0) > 0;
 
-  // Text edits are debounced; `pending` holds what still needs saving.
+  // Los cambios de texto se guardan con retardo; `pending` guarda lo que falta por guardar.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<NotePatch | null>(null);
-  // Latest draft, readable from the unmount cleanup without stale closures.
+  // Último borrador, legible desde la limpieza al desmontar sin closures obsoletos.
   const latest = useRef<Draft | null>(null);
 
   const setDraftBoth = (next: Draft) => {
@@ -82,7 +83,7 @@ export default function NoteEditor() {
     timer.current = setTimeout(flush, SAVE_DELAY_MS);
   };
 
-  // Empty notes left behind are removed when the editor closes.
+  // Las notas vacías que quedan se borran al cerrar el editor.
   useEffect(() => {
     return () => {
       const d = latest.current;
@@ -149,9 +150,9 @@ export default function NoteEditor() {
     const current = { ...note, title: draft.title, body: draft.body, checklist: draft.checklist };
     const run = (format: ExportFormat) =>
       exportNote(current, format).catch((e: unknown) => Alert.alert(t('editor.exportFailed'), e instanceof Error ? e.message : t('common.tryAgain')));
-    // Hands the note to the Ideas chat, where the AI analyses it.
+    // Pasa la nota al chat de Ideas, donde la IA la analiza.
     const askAi = () => {
-      // Capped like the meeting excerpt: it travels in the route and in one chat request.
+      // Con el mismo límite que el extracto de reunión: viaja en la ruta y en una sola petición al chat.
       const text = (draft.checklist ? draft.checklist.map((i) => i.text).join('\n') : draft.body).trim().slice(0, 8000);
       if (!text) return;
       const idea = { ...newIdea(text), title: draft.title.trim() || t('common.untitled') };

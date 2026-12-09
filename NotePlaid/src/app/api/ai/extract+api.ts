@@ -1,11 +1,11 @@
-// Server-only route: pulls plain text out of a study file (PDF, Word, TXT, Markdown).
+// Ruta solo de servidor: saca el texto plano de un archivo de estudio (PDF, Word, TXT, Markdown).
 import { unzipSync, strFromU8 } from 'fflate';
 import { extractText, getDocumentProxy } from 'unpdf';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_CHARS = 60_000;
 
-/** .docx is a zip; the body text lives in word/document.xml. */
+/** Un .docx es un zip; el texto está en word/document.xml. */
 function docxText(bytes: Uint8Array): string {
   const xml = unzipSync(bytes)['word/document.xml'];
   if (!xml) throw new Error('This Word file has no readable text.');

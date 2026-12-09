@@ -1,3 +1,4 @@
+// Onda del micrófono mientras se graba.
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -5,7 +6,7 @@ import { useI18n } from '../../lib/i18n';
 import { useColors } from '../../lib/theme-context';
 
 type Props = {
-  /** Polls the mic; 0 = silence, 1 = loud. */
+  /** Consulta el micrófono; 0 = silencio, 1 = fuerte. */
   getLevel: () => number;
   active: boolean;
   bars?: number;
@@ -13,14 +14,14 @@ type Props = {
 };
 
 const TICK_MS = 70;
-/** Below this the bars are just noise floor. */
+/** Por debajo de esto, las barras solo muestran ruido de fondo. */
 const SPEECH_THRESHOLD = 0.12;
-/** How long it must stay quiet before we warn that nothing is heard. */
+/** Cuánto tiempo debe haber silencio antes de avisar de que no se oye nada. */
 const SILENCE_WARN_MS = 3000;
 
 /**
- * Live microphone waveform. It polls the level itself, so only this component
- * re-renders while recording — not the whole screen.
+ * Onda del micrófono en directo. Consulta el nivel por sí misma, así que solo este componente
+ * se vuelve a renderizar mientras se graba, no toda la pantalla.
  */
 export function Waveform({ getLevel, active, bars = 40, height = 64 }: Props) {
   const colors = useColors();
@@ -38,7 +39,7 @@ export function Waveform({ getLevel, active, bars = 40, height = 64 }: Props) {
     lastHeard.current = Date.now();
     const id = setInterval(() => {
       const raw = getLevel();
-      // Fast attack, slower release so the bars feel like a meter rather than flicker.
+      // Sube rápido y baja más despacio, para que las barras parezcan un medidor y no parpadeen.
       smooth.current = raw > smooth.current ? raw : smooth.current * 0.7 + raw * 0.3;
       const level = smooth.current;
       if (level > SPEECH_THRESHOLD) lastHeard.current = Date.now();
@@ -60,7 +61,7 @@ export function Waveform({ getLevel, active, bars = 40, height = 64 }: Props) {
         accessibilityValue={{ min: 0, max: 100, now: Math.round(current * 100) }}
       >
         {levels.map((l, i) => {
-          // Mirror around the middle and fade older bars a little for a sense of motion.
+          // Se refleja respecto al centro y las barras antiguas se atenúan un poco para dar sensación de movimiento.
           const h = Math.max(4, l * height);
           const age = i / levels.length;
           return <View key={i} style={[styles.bar, { height: h, backgroundColor: barColor, opacity: 0.35 + age * 0.65 }]} />;

@@ -1,3 +1,4 @@
+// Hoja inferior para crear una nota desde una plantilla.
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

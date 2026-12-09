@@ -1,3 +1,4 @@
+// Idioma de la app: elige español o inglés y da la función t() para traducir.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -10,7 +11,7 @@ export type { StringKey } from './strings';
 const STORAGE_KEY = 'noteplaid:lang';
 const dictionaries: Record<Lang, Record<StringKey, string>> = { en, es };
 
-/** Spanish when the device language is Spanish, English otherwise. */
+/** Español si el idioma del dispositivo es español; inglés en cualquier otro caso. */
 function deviceLang(): Lang {
   const code = getLocales()[0]?.languageCode ?? 'en';
   return code === 'es' ? 'es' : 'en';

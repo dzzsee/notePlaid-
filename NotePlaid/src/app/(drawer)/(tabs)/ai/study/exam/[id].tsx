@@ -1,3 +1,4 @@
+// Examen final de una rutina de estudio y análisis de los resultados.
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';

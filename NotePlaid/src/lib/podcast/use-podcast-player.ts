@@ -1,11 +1,12 @@
+// Hook que reproduce un pódcast línea a línea con la voz del dispositivo.
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PodcastLine } from './podcast';
 import { hostVoices, type HostVoices } from './voices';
 
 /**
- * Reads podcast lines aloud one after another with the device voices.
- * Shared by the podcast player screen and the study session.
+ * Lee en voz alta las líneas del pódcast una tras otra con las voces del dispositivo.
+ * Lo comparten la pantalla del reproductor y la sesión de estudio.
  */
 export function usePodcastPlayer(lines: PodcastLine[], lang: 'es' | 'en') {
   const [index, setIndex] = useState(0);
@@ -16,7 +17,7 @@ export function usePodcastPlayer(lines: PodcastLine[], lang: 'es' | 'en') {
   const rateRef = useRef(rate);
   const playingRef = useRef(false);
   const voices = useRef<HostVoices>({ A: undefined, B: undefined });
-  // Every stop or jump bumps this, so a late "done" callback from an old line is ignored.
+  // Cada parada o salto lo incrementa, así que se ignora un "done" tardío de una línea anterior.
   const token = useRef(0);
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function usePodcastPlayer(lines: PodcastLine[], lang: 'es' | 'en') {
       Speech.speak(line.text, {
         language: lang === 'es' ? 'es-ES' : 'en-US',
         voice: line.speaker === 'B' ? voices.current.B : voices.current.A,
-        // Hosts differ by pitch too, so they stay distinct even when they share one voice.
+        // Los presentadores también se distinguen por el tono, para que no suenen igual aunque compartan voz.
         pitch: line.speaker === 'B' ? 0.85 : 1,
         rate: rateRef.current,
         onDone: next,

@@ -1,6 +1,6 @@
-/** English strings. Every other language must provide the same keys (enforced by the type below). */
+/** Textos en inglés. Cualquier otro idioma debe tener las mismas claves (lo obliga el tipo de abajo). */
 export const en = {
-  // common
+  // comunes
   'common.cancel': 'Cancel',
   'common.delete': 'Delete',
   'common.restore': 'Restore',
@@ -15,12 +15,12 @@ export const en = {
   'common.notes': '{n} notes',
   'common.note': '1 note',
 
-  // greetings
+  // saludos
   'greet.morning': 'Good morning',
   'greet.afternoon': 'Good afternoon',
   'greet.evening': 'Good evening',
 
-  // tabs and drawer
+  // pestañas y menú lateral
   'tab.notes': 'Notes',
   'tab.ai': 'AI',
   'tab.reminders': 'Reminders',
@@ -36,14 +36,14 @@ export const en = {
   'drawer.settings': 'Settings',
   'drawer.theme': 'Theme',
 
-  // categories
+  // categorías
   'category.all': 'All',
   'category.general': 'General',
   'category.shopping': 'Shopping list',
   'category.lecture': 'Lecture notes',
   'category.grocery': 'Grocery list',
 
-  // home
+  // inicio
   'home.search': 'Search notes',
   'home.filters': 'Filters',
   'home.filtersActive': 'Filters, {n} active',
@@ -60,7 +60,7 @@ export const en = {
   'home.pinned': 'pinned',
   'home.hasReminder': 'has reminder',
 
-  // filters
+  // filtros
   'filter.title': 'Filters',
   'filter.color': 'Color',
   'filter.type': 'Type',
@@ -80,7 +80,7 @@ export const en = {
   'filter.withReminder': 'Notes with a reminder',
   'filter.pinned': 'Pinned notes',
 
-  // templates
+  // plantillas
   'template.title': 'New note',
   'template.blank': 'Blank note',
   'template.blankDesc': 'Start from an empty page',
@@ -118,13 +118,13 @@ export const en = {
   'editor.notifOffBody': 'Allow notifications for NotePlaid in Settings to use reminders.',
   'editor.removeItem': 'Remove item',
 
-  // reminder presets
+  // recordatorios predefinidos
   'preset.hour': 'In 1 hour',
   'preset.tonight': 'Tonight 20:00',
   'preset.tomorrow': 'Tomorrow 09:00',
   'preset.nextWeek': 'Next week',
 
-  // history
+  // historial
   'history.title': 'History',
   'history.current': 'Current version · {date}',
   'history.none': 'No earlier versions yet. Each saved change keeps the previous text here.',
@@ -132,7 +132,7 @@ export const en = {
   'history.restoreBody': 'From {date}. The current text is kept in history.',
   'history.gone': 'This note no longer exists.',
 
-  // trash
+  // papelera
   'trash.title': 'Trash',
   'trash.emptyTitle': 'Trash is empty',
   'trash.emptyBody': 'Notes you delete stay here until you remove them for good.',
@@ -140,7 +140,7 @@ export const en = {
   'trash.deleteTitle': 'Delete forever?',
   'trash.deleteBody': '"{title}" and its history will be removed. This cannot be undone.',
 
-  // reminders tab
+  // pestaña de recordatorios
   'reminders.title': 'Reminders',
   'reminders.upcoming': 'Upcoming',
   'reminders.past': 'Past',
@@ -148,7 +148,7 @@ export const en = {
   'reminders.emptyBody': 'Open a note and tap the bell to schedule one.',
   'reminders.clear': 'Clear reminder',
 
-  // settings
+  // ajustes
   'settings.title': 'Settings',
   'settings.appearance': 'Appearance',
   'settings.themeAuto': 'Auto',
@@ -160,7 +160,7 @@ export const en = {
   'settings.version': 'Version',
   'settings.footnote': 'Notes stay on this device. Reminders use local notifications, so allow them in Settings to receive them.',
 
-  // AI mode
+  // modo IA
   'ai.title': 'AI mode',
   'ai.recordTitle': 'Record a meeting',
   'ai.recordBody': 'Ask questions about it, or turn it into a quiz, infographic, presentation or summary.',
@@ -185,7 +185,7 @@ export const en = {
   'ai.meetingTitle': 'Meeting · {date}',
   'ai.cleanFailed': 'Cleaning failed, so the raw transcript is shown. It is still saved.',
 
-  // meeting detail
+  // detalle de reunión
   'meeting.transcript': 'Transcript',
   'meeting.ask': 'Ask',
   'meeting.create': 'Create',
@@ -205,7 +205,7 @@ export const en = {
   'meeting.createFailed': 'Could not create it',
   'meeting.deleteItem': 'Delete item',
 
-  // artifacts
+  // artefactos
   'artifact.summary': 'Summary',
   'artifact.quiz': 'Quiz',
   'artifact.infographic': 'Infographic',
@@ -214,7 +214,7 @@ export const en = {
   'artifact.decisions': 'Decisions',
   'artifact.actionItems': 'Action items',
 
-  // math
+  // matemáticas
   'math.title': 'Math solver',
   'math.placeholder': 'e.g. Solve x² − 5x + 6 = 0 and graph the parabola',
   'math.solve': 'Solve step by step',

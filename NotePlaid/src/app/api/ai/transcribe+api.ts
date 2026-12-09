@@ -1,11 +1,11 @@
 /// <reference types="node" />
-// Server-only route: transcribes one audio chunk with NVIDIA's hosted Parakeet ASR.
+// Ruta solo de servidor: transcribe un trozo de audio con el ASR Parakeet alojado por NVIDIA.
 //
-// .env (all optional except the key):
-//   NVIDIA_API_KEY           shared with the chat route
-//   NVIDIA_ASR_FUNCTION_ID   hosted model; default parakeet-tdt-0.6b (25 European languages incl. es-ES)
-//   NVIDIA_ASR_TRANSPORT     "http" (default) or "grpc"; gRPC falls back to HTTP if it fails
-//   NVIDIA_ASR_URL           only for a self-hosted NIM container, e.g. http://localhost:9000/v1/audio/transcriptions
+// .env (todo opcional salvo la clave):
+//   NVIDIA_API_KEY           compartida con la ruta de chat
+//   NVIDIA_ASR_FUNCTION_ID   modelo alojado; por defecto parakeet-tdt-0.6b (25 idiomas europeos, incluido es-ES)
+//   NVIDIA_ASR_TRANSPORT     "http" (por defecto) o "grpc"; si gRPC falla, se usa HTTP
+//   NVIDIA_ASR_URL           solo para un contenedor NIM propio, p. ej. http://localhost:9000/v1/audio/transcriptions
 import { parseWav, recognize } from '../../../server/riva';
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -48,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
   const language = LANGUAGE_RE.test(requested) ? requested : 'es-ES';
 
   try {
-    // Self-hosted container wins when configured.
+    // Si hay un contenedor propio configurado, tiene prioridad.
     if (localUrl) return Response.json({ text: await viaHttp(localUrl, process.env.NVIDIA_ASR_KEY, file, language) });
 
     const functionId = process.env.NVIDIA_ASR_FUNCTION_ID || DEFAULT_FUNCTION_ID;
@@ -66,7 +66,7 @@ export async function POST(request: Request): Promise<Response> {
         });
         return Response.json({ text, transport: 'grpc' });
       } catch (e) {
-        // NVIDIA's gRPC gateway can fail to reach a worker while HTTP still works; don't lose the chunk.
+        // La pasarela gRPC de NVIDIA a veces no llega a un worker aunque HTTP funcione; no perdemos el trozo.
         console.warn('[asr] gRPC failed, falling back to HTTP:', (e as Error).message);
       }
     }

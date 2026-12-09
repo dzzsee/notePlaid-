@@ -1,3 +1,4 @@
+// Papelera: notas borradas que se pueden restaurar o eliminar para siempre.
 import { Ionicons } from '@expo/vector-icons';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { EmptyState, IconButton, Page, ScreenHeader } from '../../components/ui';

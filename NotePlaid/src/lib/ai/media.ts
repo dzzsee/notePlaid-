@@ -1,3 +1,4 @@
+// Archivos de imagen de las notas: dónde se guardan, cómo se borran y cómo se generan ilustraciones con IA.
 import { Directory, File, Paths } from 'expo-file-system';
 import { apiBase, chatCompletion } from './api';
 
@@ -17,8 +18,8 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 /**
- * Files are saved under the app's documents folder and referenced by relative path,
- * because iOS changes the absolute container path between installs.
+ * Los archivos se guardan en la carpeta de documentos de la app y se referencian con ruta relativa,
+ * porque iOS cambia la ruta absoluta del contenedor entre instalaciones.
  */
 export function mediaFile(relativePath: string): File {
   return new File(Paths.document, relativePath);
@@ -37,11 +38,11 @@ export function deleteMedia(relativePath: string): void {
   try {
     mediaFile(relativePath).delete();
   } catch {
-    // Already gone.
+    // Ya no existe.
   }
 }
 
-/** Describes the idea in English (image models follow it better), then draws it. Returns the saved path. */
+/** Describe la idea en inglés (los modelos de imagen la siguen mejor) y luego la dibuja. Devuelve la ruta guardada. */
 export async function generateIllustration(idea: string): Promise<string> {
   let prompt = idea;
   try {
@@ -59,7 +60,7 @@ export async function generateIllustration(idea: string): Promise<string> {
     );
     prompt = improved.trim().slice(0, 1200) || idea;
   } catch {
-    // Fall back to the user's own words.
+    // Si falla, se usan las propias palabras del usuario.
   }
   const { base64 } = await postJson<{ base64: string }>('/api/ai/image', { prompt });
   return saveBase64('illustrations', `${Date.now()}.jpg`, base64);

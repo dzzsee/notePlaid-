@@ -1,9 +1,9 @@
 /// <reference types="node" />
-// Server-only: offline speech recognition against NVIDIA's hosted Riva ASR over gRPC.
-// Uses Node's built-in http2 and a hand-written protobuf encoder, so no extra packages
-// and no .proto files are needed. Never import this from app code.
+// Solo servidor: reconocimiento de voz contra el ASR Riva alojado por NVIDIA, por gRPC.
+// Usa el http2 de Node y un codificador protobuf escrito a mano, así que no hacen falta paquetes
+// extra ni archivos .proto. No lo importes nunca desde el código de la app.
 //
-// Wire contract (nvidia.riva.asr.RivaSpeechRecognition/Recognize):
+// Contrato del protocolo (nvidia.riva.asr.RivaSpeechRecognition/Recognize):
 //   RecognizeRequest  { RecognitionConfig config = 1; bytes audio = 2; }
 //   RecognitionConfig { AudioEncoding encoding = 1; int32 sample_rate_hertz = 2; string language_code = 3;
 //                       int32 max_alternatives = 4; int32 audio_channel_count = 7; bool enable_automatic_punctuation = 11; }
@@ -18,12 +18,12 @@ export type RivaOptions = {
   apiKey: string;
   functionId: string;
   languageCode: string;
-  /** host:port, e.g. grpc.nvcf.nvidia.com:443 */
+  /** host:puerto, p. ej. grpc.nvcf.nvidia.com:443 */
   server: string;
   timeoutMs?: number;
 };
 
-// ---------- tiny protobuf writer ----------
+// ---------- escritor protobuf mínimo ----------
 
 function varint(n: number): Buffer {
   const out: number[] = [];
@@ -40,7 +40,7 @@ const tag = (field: number, wire: number) => varint((field << 3) | wire);
 const intField = (field: number, value: number) => Buffer.concat([tag(field, 0), varint(value)]);
 const bytesField = (field: number, value: Buffer) => Buffer.concat([tag(field, 2), varint(value.length), value]);
 
-// ---------- tiny protobuf reader ----------
+// ---------- lector protobuf mínimo ----------
 
 type Field = { field: number; wire: number; value: number | Buffer };
 
@@ -77,7 +77,7 @@ function readFields(buf: Buffer): Field[] {
     } else if (wire === 1) {
       pos += 8;
     } else {
-      break; // unknown wire type; stop rather than misread
+      break; // tipo de wire desconocido; se para en vez de leer mal
     }
   }
   return fields;
@@ -92,7 +92,7 @@ const subMessages = (buf: Buffer, field: number) =>
 
 export type Pcm = { sampleRate: number; channels: number; data: Buffer };
 
-/** Pulls the PCM samples and format out of a RIFF/WAVE file. */
+/** Saca las muestras PCM y el formato de un archivo RIFF/WAVE. */
 export function parseWav(file: Buffer): Pcm {
   if (file.toString('ascii', 0, 4) !== 'RIFF' || file.toString('ascii', 8, 12) !== 'WAVE') {
     throw new Error('Audio must be a WAV file (16-bit mono PCM).');
@@ -113,21 +113,21 @@ export function parseWav(file: Buffer): Pcm {
       sampleRate = file.readUInt32LE(body + 4);
       bits = file.readUInt16LE(body + 14);
     } else if (id === 'data') {
-      // Some recorders write a placeholder size; fall back to "rest of file".
+      // Algunas grabadoras escriben un tamaño provisional; entonces se usa "el resto del archivo".
       const end = size > 0 && body + size <= file.length ? body + size : file.length;
       data = file.subarray(body, end);
       break;
     }
     pos = body + size + (size % 2);
   }
-  // 1 = PCM, 0xFFFE = WAVE_FORMAT_EXTENSIBLE (iOS uses it for PCM too).
+  // 1 = PCM, 0xFFFE = WAVE_FORMAT_EXTENSIBLE (iOS también lo usa para PCM).
   if (!data || (format !== 1 && format !== 0xfffe) || bits !== 16) {
     throw new Error(`Unsupported WAV (format ${format}, ${bits}-bit). Use 16-bit PCM.`);
   }
   return { sampleRate, channels, data };
 }
 
-// ---------- gRPC call ----------
+// ---------- llamada gRPC ----------
 
 export async function recognize(pcm: Pcm, opts: RivaOptions): Promise<string> {
   const config = Buffer.concat([
@@ -140,7 +140,7 @@ export async function recognize(pcm: Pcm, opts: RivaOptions): Promise<string> {
   ]);
   const message = Buffer.concat([bytesField(1, config), bytesField(2, pcm.data)]);
 
-  // gRPC frame: 1 byte "compressed" flag + 4 byte big-endian length + message.
+  // Trama gRPC: 1 byte de "comprimido" + 4 bytes de longitud big-endian + mensaje.
   const frame = Buffer.alloc(5 + message.length);
   frame.writeUInt8(0, 0);
   frame.writeUInt32BE(message.length, 1);
@@ -175,7 +175,7 @@ export async function recognize(pcm: Pcm, opts: RivaOptions): Promise<string> {
         if (h['grpc-status'] !== undefined) status = String(h['grpc-status']);
         if (h['grpc-message']) statusMessage = decodeURIComponent(String(h['grpc-message']));
       };
-      req.on('response', readStatus); // "trailers-only" errors arrive here
+      req.on('response', readStatus); // aquí llegan los errores "trailers-only"
       req.on('trailers', readStatus);
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('error', (e) => {
@@ -190,7 +190,7 @@ export async function recognize(pcm: Pcm, opts: RivaOptions): Promise<string> {
       req.end(frame);
     });
 
-    // Unwrap gRPC frames, then read results → alternatives[0].transcript.
+    // Se desempaquetan las tramas gRPC y se leen results → alternatives[0].transcript.
     const parts: string[] = [];
     let pos = 0;
     while (pos + 5 <= body.length) {

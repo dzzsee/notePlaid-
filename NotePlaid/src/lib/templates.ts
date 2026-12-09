@@ -1,10 +1,11 @@
+// Plantillas para crear notas nuevas.
 import { newId } from './collection';
 import { longDate } from './format';
 import type { Lang, StringKey } from './i18n';
 import type { IconName } from './theme';
 import type { CategoryId, ChecklistItem, NoteColor } from './types';
 
-/** Fields a new note starts with. Anything omitted gets the usual default. */
+/** Campos con los que empieza una nota nueva. Lo que se omite toma el valor por defecto. */
 export type NoteSeed = {
   title?: string;
   body?: string;

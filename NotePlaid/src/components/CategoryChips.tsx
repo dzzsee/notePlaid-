@@ -1,3 +1,4 @@
+// Fila de chips para filtrar notas por categoría.
 import { ScrollView, StyleSheet } from 'react-native';
 import { useI18n, type StringKey } from '../lib/i18n';
 import { categories } from '../lib/theme';
@@ -7,7 +8,7 @@ import { Chip } from './ui';
 type Props = {
   value: CategoryId | 'all';
   onChange: (v: CategoryId | 'all') => void;
-  /** Note count per category id, plus "all". */
+  /** Número de notas por id de categoría, más "all". */
   counts?: Record<string, number>;
 };
 

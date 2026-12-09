@@ -1,3 +1,4 @@
+// Barra de pestañas inferior: Notas, IA y Recordatorios.
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';

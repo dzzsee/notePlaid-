@@ -1,3 +1,4 @@
+// Hook que graba audio por trozos para transcribirlo mientras se habla.
 import {
   AudioModule,
   AudioQuality,
@@ -10,19 +11,19 @@ import {
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/** Keeps the screen on for the whole meeting: if the phone sleeps, iOS stops the recording. */
+/** Mantiene la pantalla encendida toda la reunión: si el móvil se bloquea, iOS para la grabación. */
 const KEEP_AWAKE_TAG = 'noteplaid-meeting';
 
-/** Each chunk is cut this often, so transcription starts while the meeting is still going. */
+/** Cada cuánto se corta un trozo, para que la transcripción empiece mientras la reunión sigue. */
 export const CHUNK_MS = 3 * 60 * 1000;
 
 /**
- * 16 kHz mono WAV on iOS. The ASR endpoint accepts WAV, FLAC and OPUS.
- * Android records AAC (m4a) from the preset; the server needs a converter before Android uploads work.
+ * WAV mono de 16 kHz en iOS. El endpoint de ASR acepta WAV, FLAC y OPUS.
+ * Android graba AAC (m4a) con el preset; el servidor necesita un conversor antes de que funcionen las subidas desde Android.
  */
 const OPTIONS: RecordingOptions = {
   ...RecordingPresets.HIGH_QUALITY,
-  // Live input level for the on-screen waveform.
+  // Nivel de entrada en directo para la onda en pantalla.
   isMeteringEnabled: true,
   sampleRate: 16000,
   numberOfChannels: 1,
@@ -39,11 +40,11 @@ const OPTIONS: RecordingOptions = {
 };
 
 type Options = {
-  /** Called with the file URI of each finished chunk, in order. */
+  /** Se llama con la URI de cada trozo terminado, en orden. */
   onChunk: (uri: string) => void;
 };
 
-/** Records a meeting in chunks. Stop returns the total duration in seconds. */
+/** Graba una reunión por trozos. Parar devuelve la duración total en segundos. */
 export function useMeetingRecorder({ onChunk }: Options) {
   const recorder = useAudioRecorder(OPTIONS);
   const [recording, setRecording] = useState(false);
@@ -61,7 +62,7 @@ export function useMeetingRecorder({ onChunk }: Options) {
     rotateTimer.current = null;
   };
 
-  // Stop the timers if the screen unmounts mid-recording.
+  // Para los temporizadores si la pantalla se desmonta a mitad de grabación.
   useEffect(
     () => () => {
       clearTimers();
@@ -70,7 +71,7 @@ export function useMeetingRecorder({ onChunk }: Options) {
     [],
   );
 
-  /** Ends the current file, hands it off, and starts a new one with no pause in the meeting. */
+  /** Cierra el archivo actual, lo entrega y empieza otro sin pausa en la reunión. */
   const rotate = useCallback(async () => {
     await recorder.stop();
     const uri = recorder.uri;
@@ -78,7 +79,7 @@ export function useMeetingRecorder({ onChunk }: Options) {
       await recorder.prepareToRecordAsync();
       recorder.record();
     } catch {
-      // One retry so a hiccup between chunks does not end a long meeting.
+      // Un reintento para que un fallo entre trozos no corte una reunión larga.
       await recorder.prepareToRecordAsync();
       recorder.record();
     }
@@ -91,7 +92,7 @@ export function useMeetingRecorder({ onChunk }: Options) {
     await setAudioModeAsync({
       allowsRecording: true,
       playsInSilentMode: true,
-      // Keep recording if the app goes to the background (needs a development build; Expo Go ignores it).
+      // Sigue grabando si la app pasa a segundo plano (necesita una development build; Expo Go lo ignora).
       shouldPlayInBackground: true,
       allowsBackgroundRecording: true,
     });
@@ -119,12 +120,12 @@ export function useMeetingRecorder({ onChunk }: Options) {
     return durationSec;
   }, [recorder]);
 
-  /** Current input level from 0 (silence) to 1 (loud). Cheap to call; poll it for a live meter. */
+  /** Nivel de entrada actual de 0 (silencio) a 1 (fuerte). Es barato; consúltalo a menudo para un medidor en directo. */
   const getLevel = useCallback((): number => {
     try {
       const db = recorder.getStatus().metering;
       if (typeof db !== 'number' || !Number.isFinite(db)) return 0;
-      // Metering is in dBFS (about -160 silent … 0 max). Speech sits roughly between -50 and -10.
+      // El medidor va en dBFS (unos -160 en silencio … 0 al máximo). La voz suele estar entre -50 y -10.
       return Math.min(1, Math.max(0, (db + 55) / 45));
     } catch {
       return 0;

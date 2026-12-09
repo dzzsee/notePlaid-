@@ -1,3 +1,4 @@
+// Tipos de datos de las notas.
 export type NoteColor = 'blue' | 'pink' | 'green' | 'yellow' | 'purple' | 'orange';
 
 export type CategoryId = 'general' | 'shopping' | 'lecture' | 'grocery';
@@ -12,7 +13,7 @@ export type Stroke = { d: string; color: string; width: number };
 
 export type Attachment =
   | { id: string; type: 'drawing'; strokes: Stroke[]; width: number; height: number }
-  /** `path` is relative to the app documents folder. */
+  /** `path` es relativo a la carpeta de documentos de la app. */
   | { id: string; type: 'image'; path: string; prompt: string };
 
 export type NoteVersion = {
@@ -27,16 +28,16 @@ export type Note = {
   id: string;
   title: string;
   body: string;
-  /** When set, the note is a checklist and `body` is unused. */
+  /** Si existe, la nota es una lista y `body` no se usa. */
   checklist: ChecklistItem[] | null;
-  /** Drawings and AI illustrations. Not part of version history. */
+  /** Dibujos e ilustraciones de IA. No forman parte del historial de versiones. */
   attachments: Attachment[];
   color: NoteColor;
   category: CategoryId;
   pinned: boolean;
-  /** Time the reminder fires, or null when none is set. */
+  /** Hora a la que salta el recordatorio, o null si no hay. */
   reminderAt: number | null;
-  /** Identifier of the scheduled OS notification for the reminder. */
+  /** Identificador de la notificación del sistema programada para el recordatorio. */
   reminderId: string | null;
   createdAt: number;
   updatedAt: number;
@@ -44,7 +45,7 @@ export type Note = {
   versions: NoteVersion[];
 };
 
-/** Fields the editor can change through `updateNote`. */
+/** Campos que el editor puede cambiar con `updateNote`. */
 export type NotePatch = Partial<
   Pick<Note, 'title' | 'body' | 'checklist' | 'attachments' | 'color' | 'category' | 'pinned' | 'reminderAt' | 'reminderId'>
 >;

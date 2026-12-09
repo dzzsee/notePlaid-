@@ -1,3 +1,4 @@
+// Crear un pódcast a partir de temas, archivos, notas, reuniones o ideas, y ver los ya creados.
 import { Ionicons } from '@expo/vector-icons';
 import { Directory, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
@@ -30,7 +31,7 @@ export default function PodcastScreen() {
     router.push(`/ai/podcast/${id}`);
   };
 
-  // Notes, meetings and ideas can be added as sources, like files.
+  // Las notas, reuniones e ideas se pueden añadir como fuentes, igual que archivos.
   const addExisting = (name: string, text: string) => setFiles((f) => (f.some((x) => x.name === name) ? f : [...f, { name, text }]));
 
   const confirmDelete = (id: string, title: string) =>
@@ -43,7 +44,7 @@ export default function PodcastScreen() {
           try {
             new Directory(Paths.document, `podcasts/${id}`).delete();
           } catch {
-            // No audio yet.
+            // Aún sin audio.
           }
           store.remove(id);
         },

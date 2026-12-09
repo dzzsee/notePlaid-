@@ -1,3 +1,4 @@
+// Selector del material de partida (temas, archivos y biblioteca) para estudio y pódcast.
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -14,7 +15,7 @@ type Props = {
   placeholder: string;
 };
 
-/** "Tell me your topics and attach your files" box, shared by study and podcast. */
+/** Caja de "Dime tus temas y adjunta tus archivos", compartida por estudio y pódcast. */
 export function SourcePicker({ topics, onTopics, files, onFiles, placeholder }: Props) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);

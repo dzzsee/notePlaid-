@@ -1,3 +1,4 @@
+// Tema claro u oscuro de la app y hooks para usar sus colores.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
@@ -35,7 +36,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // Cycles Auto → Light → Dark → Auto and remembers the choice.
+  // Rota entre Auto → Claro → Oscuro → Auto y recuerda la elección.
   const cyclePref = useCallback(() => {
     const next: ThemePref = pref === 'system' ? 'light' : pref === 'light' ? 'dark' : 'system';
     setPref(next);
@@ -65,7 +66,7 @@ export function useThemePref() {
   return { pref, scheme, cyclePref, setPref };
 }
 
-/** Builds styles from the active palette. `make` must be a stable, module-level function. */
+/** Crea estilos a partir de la paleta activa. `make` debe ser una función estable, definida fuera del componente. */
 export function useThemedStyles<T>(make: (colors: Palette) => T): T {
   const colors = useColors();
   return useMemo(() => make(colors), [colors, make]);

@@ -1,3 +1,4 @@
+// Reproductor pequeño del pódcast de un bloque de estudio.
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Hourglass } from './Hourglass';
@@ -7,7 +8,7 @@ import { usePodcasts } from '../lib/podcast/podcast';
 import { usePodcastPlayer } from '../lib/podcast/use-podcast-player';
 import { useColors, useThemedStyles, type Palette } from '../lib/theme-context';
 
-/** The podcast made for one study block. It plays on its own, so the Pomodoro timer keeps running. */
+/** El pódcast hecho para un bloque de estudio. Suena por su cuenta, así que el temporizador Pomodoro sigue corriendo. */
 export function BlockPodcast({ id }: { id: string }) {
   const colors = useColors();
   const styles = useThemedStyles(makeStyles);
@@ -16,7 +17,7 @@ export function BlockPodcast({ id }: { id: string }) {
   const lines = podcast?.lines ?? [];
   const { index, playing, toggle, jump, stop } = usePodcastPlayer(lines, podcast?.lang ?? 'es');
 
-  // Stop the audio when the study session is left.
+  // Para el audio al salir de la sesión de estudio.
   useEffect(() => stop, [stop]);
 
   if (!podcast) return null;

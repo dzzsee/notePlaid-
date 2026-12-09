@@ -1,3 +1,4 @@
+// Cliente de la app para el servidor de IA (src/app/api): chat y transcripción.
 import Constants from 'expo-constants';
 import { File } from 'expo-file-system';
 
@@ -5,14 +6,14 @@ export type ContentPart = { type: 'text'; text: string } | { type: 'image_url'; 
 export type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: string | ContentPart[] };
 
 /**
- * Base URL of the server that holds the NVIDIA key (src/app/api).
- * Set EXPO_PUBLIC_API_URL to override; otherwise it follows the Expo dev server.
+ * URL base del servidor que guarda la clave de NVIDIA (src/app/api).
+ * Define EXPO_PUBLIC_API_URL para cambiarla; si no, sigue al servidor de desarrollo de Expo.
  */
 export function apiBase(): string {
   const explicit = process.env.EXPO_PUBLIC_API_URL;
   if (explicit) return explicit.replace(/\/$/, '');
-  const experience = Constants.experienceUrl; // e.g. exp://192.168.1.20:8081
-  // Keep only scheme and host: exp://192.168.1.20:8081/--/path → http://192.168.1.20:8081
+  const experience = Constants.experienceUrl; // p. ej. exp://192.168.1.20:8081
+  // Solo se queda el esquema y el host: exp://192.168.1.20:8081/--/path → http://192.168.1.20:8081
   if (experience) return experience.replace(/^exps?:/, 'http:').replace(/^(https?:\/\/[^/]+).*$/, '$1');
   throw new Error('Set EXPO_PUBLIC_API_URL to the address of your server.');
 }
@@ -24,17 +25,17 @@ export async function chatCompletion(messages: ChatMessage[], opts: { temperatur
     body: JSON.stringify({ messages, ...opts }),
   });
   const data = await res.json().catch(() => ({}));
-  // Long answers are streamed with status 200, so errors can also arrive in the body.
+  // Las respuestas largas llegan por streaming con estado 200, así que los errores también pueden venir en el cuerpo.
   if (!res.ok || data?.error) throw new Error(data?.error ?? `AI request failed (${res.status}).`);
   return String(data.content ?? '');
 }
 
-/** `language` is a BCP-47 code such as es-ES or en-GB (what the hosted Parakeet model expects). */
+/** `language` es un código BCP-47 como es-ES o en-GB (lo que espera el modelo Parakeet alojado). */
 export async function transcribeChunk(fileUri: string, language = 'es-ES'): Promise<string> {
   const form = new FormData();
   form.append('language', language);
-  // Expo's fetch only accepts Blob-like parts; the old React Native { uri, name, type } object
-  // throws "Unsupported FormDataPart implementation". expo-file-system's File exposes bytes().
+  // El fetch de Expo solo acepta partes tipo Blob; el antiguo objeto { uri, name, type } de React Native
+  // lanza "Unsupported FormDataPart implementation". El File de expo-file-system expone bytes().
   form.append('file', new File(fileUri) as unknown as Blob, 'chunk.wav');
   const res = await fetch(`${apiBase()}/api/ai/transcribe`, { method: 'POST', body: form });
   const data = await res.json().catch(() => ({}));
@@ -42,13 +43,13 @@ export async function transcribeChunk(fileUri: string, language = 'es-ES'): Prom
   return String(data.text ?? '').trim();
 }
 
-/** Pulls the first JSON object out of a model reply, tolerating code fences and extra prose. */
+/** Saca el primer objeto JSON de la respuesta del modelo, aunque venga con bloques de código o texto extra. */
 export function parseJsonReply<T>(raw: string): T {
   const cleaned = raw.replace(/```(?:json)?/gi, '').trim();
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
   if (start < 0 || end < start) {
-    // Show what came back, so an empty or cut-off reply can be told apart from a prose one.
+    // Muestra lo que llegó, para distinguir una respuesta vacía o cortada de una en prosa.
     const sample = cleaned.slice(0, 120) || '(empty reply)';
     throw new Error(`The AI reply was not JSON: ${sample}`);
   }

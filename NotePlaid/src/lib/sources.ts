@@ -1,3 +1,4 @@
+// Material de la biblioteca (notas, reuniones, ideas) para las herramientas de IA.
 import { useI18n } from './i18n';
 import { useIdeas } from './ideas/ideas';
 import { conversationText } from './ideas/text';
@@ -11,7 +12,7 @@ export type LibrarySource = {
   text: string;
 };
 
-/** Notes, meetings and ideas that any AI tool (podcast, study…) can use as material. */
+/** Notas, reuniones e ideas que cualquier herramienta de IA (pódcast, estudio…) puede usar como material. */
 export function useLibrarySources(): LibrarySource[] {
   const { t } = useI18n();
   const { activeNotes } = useNotes();

@@ -1,3 +1,4 @@
+// Muestra los artefactos de una reunión: resumen, test, infografía y presentación.
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useThemedStyles, type Palette } from '../../lib/theme-context';
@@ -15,7 +16,7 @@ type Quiz = { questions?: { question: string; options: string[]; answerIndex: nu
 type Infographic = { stats?: { value: string; label: string }[]; sections?: { heading: string; points: string[] }[] };
 type Presentation = { slides?: { title: string; bullets: string[] }[] };
 
-/** Renders an artifact according to its kind. */
+/** Muestra un artefacto según su tipo. */
 export function ArtifactView({ artifact }: { artifact: Artifact }) {
   switch (artifact.kind) {
     case 'summary':
@@ -72,7 +73,7 @@ function SummaryView({ data }: { data: Summary }) {
 
 function QuizView({ data }: { data: Quiz }) {
   const styles = useThemedStyles(makeStyles);
-  // Picked option per question index; null until answered.
+  // Opción elegida por índice de pregunta; null hasta que se responde.
   const [picked, setPicked] = useState<Record<number, number>>({});
   return (
     <View style={styles.stack}>

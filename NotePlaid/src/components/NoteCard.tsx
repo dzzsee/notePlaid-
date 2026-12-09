@@ -1,3 +1,4 @@
+// Tarjeta de una nota en la lista.
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { shortDate } from '../lib/format';
@@ -6,7 +7,7 @@ import { checklistProgress, previewLines } from '../lib/preview';
 import { categoryIcon, noteColors, radius } from '../lib/theme';
 import type { Note } from '../lib/types';
 
-// Cards are always pastel, so their ink is fixed dark in both themes.
+// Las tarjetas siempre son pastel, así que su tinta es oscura en ambos temas.
 const INK = '#111111';
 const INK_SOFT = 'rgba(17,17,17,0.62)';
 

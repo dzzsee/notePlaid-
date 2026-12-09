@@ -1,6 +1,7 @@
+// Vista previa de una nota: primeras líneas y progreso de la lista.
 import type { ChecklistItem } from './types';
 
-/** Short text lines shown on cards and history entries, checklist aware. */
+/** Líneas cortas de texto que se muestran en tarjetas y en el historial; tiene en cuenta las listas. */
 export function previewLines(body: string, checklist: ChecklistItem[] | null, max = 6): string[] {
   if (checklist) {
     return checklist.slice(0, max).map((i) => `${i.done ? '☑' : '☐'} ${i.text}`);

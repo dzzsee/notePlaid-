@@ -1,3 +1,4 @@
+// Hoja inferior con los filtros y el orden de la lista de notas.
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

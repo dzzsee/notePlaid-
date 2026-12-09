@@ -1,3 +1,4 @@
+// Detalle de una reunión: transcripción, preguntas a la IA y artefactos (resumen, test, infografía, presentación).
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -40,7 +41,7 @@ export default function MeetingScreen() {
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
   const [generating, setGenerating] = useState<ArtifactKind | null>(null);
-  // Single requests have no progress events, so the hourglass fills on a typical-duration estimate.
+  // Una petición única no informa de su progreso, así que el reloj de arena se llena según una duración típica.
   const askProgress = useEstimatedProgress(asking, 8000);
   const createProgress = useEstimatedProgress(generating !== null, 30000);
 
@@ -96,7 +97,7 @@ export default function MeetingScreen() {
     }
   };
 
-  // Opens the Ideas chat with this meeting's words, so the AI can discuss what was said.
+  // Abre el chat de Ideas con las palabras de esta reunión, para que la IA comente lo que se dijo.
   const discuss = () => {
     const text = transcriptText.slice(-6000);
     const idea = { ...newIdea(text), title: meeting.title };

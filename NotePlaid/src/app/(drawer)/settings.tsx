@@ -1,3 +1,4 @@
+// Pantalla de ajustes: idioma, apariencia e información de la app.
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -12,7 +13,7 @@ const THEMES: { id: ThemePref; label: StringKey; icon: IconName }[] = [
   { id: 'dark', label: 'settings.themeDark', icon: 'moon-outline' },
 ];
 
-// Language names are shown in their own language so anyone can find theirs.
+// Los nombres de idioma se muestran en su propio idioma para que cualquiera encuentre el suyo.
 const LANGS: { id: LangPref; label: string | null; icon: IconName }[] = [
   { id: 'system', label: null, icon: 'globe-outline' },
   { id: 'es', label: 'Español', icon: 'language-outline' },

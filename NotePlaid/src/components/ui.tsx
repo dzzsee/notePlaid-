@@ -1,3 +1,4 @@
+// Componentes de interfaz comunes: botones, cabecera, chips, tarjetas, estados vacíos y página.
 import { Ionicons } from '@expo/vector-icons';
 import { router, useNavigation } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -8,13 +9,13 @@ import { useResponsive } from '../lib/responsive';
 import { radius, type IconName } from '../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../lib/theme-context';
 
-// ---------- Icon button ----------
+// ---------- Botón de icono ----------
 
 type IconButtonProps = {
   icon: IconName;
   label: string;
   onPress: () => void;
-  /** 'subtle' = soft filled circle, 'plain' = icon only, 'accent' = strong filled circle. */
+  /** 'subtle' = círculo relleno suave, 'plain' = solo el icono, 'accent' = círculo relleno intenso. */
   variant?: 'subtle' | 'plain' | 'accent';
   size?: number;
   badge?: number;
@@ -49,7 +50,7 @@ export function IconButton({ icon, label, onPress, variant = 'subtle', size = 40
   );
 }
 
-// ---------- Screen header ----------
+// ---------- Cabecera de pantalla ----------
 
 type DrawerNavigation = { dispatch: (action: { type: string }) => void };
 
@@ -60,12 +61,12 @@ export function openDrawer(navigation: unknown) {
 type HeaderProps = {
   title: string;
   subtitle?: string;
-  /** Drawer button on the left (top-level screens). */
+  /** Botón del menú a la izquierda (pantallas principales). */
   menu?: boolean;
-  /** Back button on the left (pushed screens). */
+  /** Botón de volver a la izquierda (pantallas apiladas). */
   back?: boolean;
   right?: ReactNode;
-  /** Large, left-aligned title for top-level screens. */
+  /** Título grande alineado a la izquierda para pantallas principales. */
   large?: boolean;
 };
 
@@ -113,7 +114,7 @@ export function ScreenHeader({ title, subtitle, menu, back, right, large }: Head
   );
 }
 
-// ---------- Section label ----------
+// ---------- Etiqueta de sección ----------
 
 export function SectionLabel({ children, icon, right }: { children: string; icon?: IconName; right?: ReactNode }) {
   const colors = useColors();
@@ -128,7 +129,7 @@ export function SectionLabel({ children, icon, right }: { children: string; icon
   );
 }
 
-// ---------- Empty state ----------
+// ---------- Estado vacío ----------
 
 export function EmptyState({ icon, title, body, action }: { icon: IconName; title: string; body?: string; action?: ReactNode }) {
   const colors = useColors();
@@ -174,7 +175,7 @@ export function Chip({ label, icon, active, onPress, count }: ChipProps) {
   );
 }
 
-// ---------- Primary button ----------
+// ---------- Botón principal ----------
 
 export function PrimaryButton({
   label,
@@ -208,9 +209,9 @@ export function PrimaryButton({
   );
 }
 
-// ---------- Page ----------
+// ---------- Página ----------
 
-/** Screen wrapper: safe area, theme background, responsive side margin and max width. */
+/** Contenedor de pantalla: zona segura, fondo del tema, margen lateral adaptable y ancho máximo. */
 export function Page({ children, edges = ['top'], padded = true }: { children: ReactNode; edges?: Edge[]; padded?: boolean }) {
   const colors = useColors();
   const r = useResponsive();
@@ -231,7 +232,7 @@ export function Page({ children, edges = ['top'], padded = true }: { children: R
   );
 }
 
-// ---------- Card ----------
+// ---------- Tarjeta ----------
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const styles = useThemedStyles(makeStyles);

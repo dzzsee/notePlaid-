@@ -1,3 +1,4 @@
+// Modo matemáticas: resuelve un ejercicio paso a paso, desde texto o foto, y dibuja su gráfica.
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
@@ -50,7 +51,7 @@ export default function MathScreen() {
     }
   };
 
-  // Photo → the vision model transcribes it → the text lands in the box so the user can check it.
+  // Foto → el modelo de visión la transcribe → el texto llega a la caja para que el usuario lo revise.
   const fromPhoto = async (source: 'camera' | 'library') => {
     if (busy) return;
     try {

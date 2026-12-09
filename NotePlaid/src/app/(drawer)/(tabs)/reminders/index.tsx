@@ -1,3 +1,4 @@
+// Lista de recordatorios, separados en próximos y pasados.
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo } from 'react';

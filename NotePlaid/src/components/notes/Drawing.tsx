@@ -1,3 +1,4 @@
+// Dibujo a mano alzada dentro de las notas.
 import { useMemo, useRef, useState } from 'react';
 import { Modal, PanResponder, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,7 +11,7 @@ const INKS = ['#111111', '#E4572E', '#2B6CB0', '#2E9E5B', '#7B5EA7', '#F2A900'];
 const SIZES = [3, 6, 12];
 const PAPER = '#FFFFFF';
 
-/** Static render of a drawing, scaled to the given width. */
+/** Vista estática de un dibujo, escalada al ancho indicado. */
 export function DrawingView({ strokes, width, height, displayWidth }: { strokes: Stroke[]; width: number; height: number; displayWidth: number }) {
   return (
     <Svg width={displayWidth} height={(displayWidth * height) / width} viewBox={`0 0 ${width} ${height}`}>
@@ -27,7 +28,7 @@ type PadProps = {
   onClose: () => void;
 };
 
-/** Full-screen finger drawing pad. Mount it only while drawing. */
+/** Bloc de dibujo a pantalla completa para dibujar con el dedo. Móntalo solo mientras se dibuja. */
 export function DrawingPad({ initial, onSave, onClose }: PadProps) {
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
@@ -39,7 +40,7 @@ export function DrawingPad({ initial, onSave, onClose }: PadProps) {
   const [canvas, setCanvas] = useState({ width: initial?.width ?? 0, height: initial?.height ?? 0 });
   const [view, setView] = useState({ width: 0, height: 0 });
 
-  // The pan handlers are created once, so they read the current pen from refs.
+  // Los manejadores del gesto se crean una vez, así que leen el lápiz actual desde refs.
   const pen = useRef({ color, size, scale: 1 });
   const scale = canvas.width && view.width ? Math.min(view.width / canvas.width, view.height / canvas.height) : 1;
   pen.current = { color: eraser ? PAPER : color, size: eraser ? size * 4 : size, scale };

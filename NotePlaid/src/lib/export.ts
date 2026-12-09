@@ -1,3 +1,4 @@
+// Exporta una nota a Markdown o PDF y la comparte.
 import { File, Paths } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -15,14 +16,14 @@ function checklistMarkdown(items: ChecklistItem[]): string {
   return items.map((i) => `- [${i.done ? 'x' : ' '}] ${i.text}`).join('\n');
 }
 
-/** The note as Markdown. Text notes keep their lines; checklists become task items. */
+/** La nota en Markdown. Las notas de texto conservan sus líneas; las listas pasan a tareas. */
 export function noteToMarkdown(note: Note): string {
   const header = `# ${note.title.trim() || 'Untitled'}\n\n*Updated ${formatDateTime(note.updatedAt)}*\n`;
   const content = note.checklist ? checklistMarkdown(note.checklist) : note.body.trimEnd();
   return `${header}\n${content}\n`;
 }
 
-/** The note as a simple HTML page, used to render the PDF. */
+/** La nota como página HTML sencilla, que se usa para generar el PDF. */
 export function noteToHtml(note: Note): string {
   const title = escapeHtml(note.title.trim() || 'Untitled');
   const body = note.checklist
@@ -46,7 +47,7 @@ export function noteToHtml(note: Note): string {
 </body></html>`;
 }
 
-/** Writes the note to a file in the cache and opens the system share sheet. */
+/** Escribe la nota en un archivo de la caché y abre el menú de compartir del sistema. */
 export async function exportNote(note: Note, format: ExportFormat): Promise<void> {
   const base = safeFileName(note.title);
   if (format === 'markdown') {
@@ -57,7 +58,7 @@ export async function exportNote(note: Note, format: ExportFormat): Promise<void
     return;
   }
   const { uri } = await Print.printToFileAsync({ html: noteToHtml(note) });
-  // printToFileAsync names the file itself; share it under the note's title.
+  // printToFileAsync pone el nombre del archivo por su cuenta; se comparte con el título de la nota.
   const named = new File(Paths.cache, `${base}.pdf`);
   if (named.exists) named.delete();
   new File(uri).copy(named);

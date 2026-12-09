@@ -1,3 +1,4 @@
+// Calendario mensual para elegir un día; marca los días con recordatorios.
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey, monthLabel, sameDay, weekdayLetters } from '../lib/format';
@@ -10,11 +11,11 @@ import { IconButton } from './ui';
 type Props = {
   selected: Date;
   onSelect: (d: Date) => void;
-  /** Day keys (see `dayKey`) that have an active reminder. */
+  /** Claves de día (ver `dayKey`) que tienen un recordatorio activo. */
   marked?: Set<string>;
 };
 
-/** Builds 6 weeks (42 cells) starting on Sunday, covering `month`. */
+/** Crea 6 semanas (42 celdas) empezando en domingo, que cubren `month`. */
 function monthCells(month: Date): Date[] {
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
   const start = new Date(first);
@@ -32,7 +33,7 @@ export function MonthGrid({ selected, onSelect, marked }: Props) {
   const { lang, t } = useI18n();
   const styles = useMemo(() => makeStyles(colors, r), [colors, r]);
   const today = new Date();
-  // The month shown can differ from the selected day while browsing.
+  // El mes que se ve puede ser distinto del día seleccionado mientras se navega.
   const [visible, setVisible] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));
   const cells = monthCells(visible);
   const shift = (months: number) => setVisible((v) => new Date(v.getFullYear(), v.getMonth() + months, 1));

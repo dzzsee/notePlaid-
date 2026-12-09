@@ -1,3 +1,4 @@
+// Raíz de la app: carga los proveedores de datos (notas, reuniones, ideas…), el tema y el idioma.
 import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -12,7 +13,7 @@ import { StudyProvider } from '../lib/study/study';
 import { ThemeProvider, useColors, useThemePref } from '../lib/theme-context';
 
 export default function RootLayout() {
-  // Tapping a reminder opens its note, wherever the app is.
+  // Al tocar un recordatorio se abre su nota, esté donde esté la app.
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const noteId = response.notification.request.content.data?.noteId;

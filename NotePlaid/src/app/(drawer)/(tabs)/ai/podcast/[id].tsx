@@ -1,3 +1,4 @@
+// Reproductor de un pódcast: guion a dos voces leído por el dispositivo.
 import { Ionicons } from '@expo/vector-icons';
 import { setAudioModeAsync } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';

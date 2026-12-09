@@ -1,3 +1,4 @@
+// Tira semanal para elegir un día; marca los días con recordatorios.
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { dayKey, dayLabel, sameDay, weekOf } from '../lib/format';
@@ -9,7 +10,7 @@ import { useColors, type Palette } from '../lib/theme-context';
 type Props = {
   selected: Date;
   onSelect: (d: Date) => void;
-  /** Day keys (see `dayKey`) that have an active reminder. */
+  /** Claves de día (ver `dayKey`) que tienen un recordatorio activo. */
   marked?: Set<string>;
 };
 

@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Hourglass } from '../../../../../components/Hourglass';
 import { EmptyState, IconButton, Page, ScreenHeader } from '../../../../../components/ui';
-import { mediaFile } from '../../../../../lib/ai/media';
 import { useI18n } from '../../../../../lib/i18n';
 import { usePodcasts, type PodcastLine } from '../../../../../lib/podcast/podcast';
+import { usePodcastPlayer } from '../../../../../lib/podcast/use-podcast-player';
 import { radius } from '../../../../../lib/theme';
 import { useColors, useThemedStyles, type Palette } from '../../../../../lib/theme-context';
 
@@ -19,39 +19,9 @@ export default function PodcastPlayerScreen() {
   const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const podcast = usePodcasts().get(id);
-  const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [rate, setRate] = useState(1);
-  const player = useAudioPlayer(null);
-  const status = useAudioPlayerStatus(player);
-  const loaded = useRef(-1);
-  const list = useRef<FlatList<PodcastLine>>(null);
-
   const lines = podcast?.lines ?? [];
-  const audio = lines[index]?.audio ?? null;
-
-  // Load the current line and play it. Lines still being voiced start as soon as they arrive.
-  useEffect(() => {
-    if (!playing || !audio) return;
-    if (loaded.current !== index) {
-      loaded.current = index;
-      player.replace({ uri: mediaFile(audio).uri });
-    }
-    player.setPlaybackRate(rate);
-    player.play();
-  }, [playing, audio, index, rate]);
-
-  // Advance when a line finishes.
-  useEffect(() => {
-    if (!status.didJustFinish || loaded.current !== index) return;
-    if (index < lines.length - 1) {
-      setIndex(index + 1);
-    } else {
-      setPlaying(false);
-      setIndex(0);
-      loaded.current = -1;
-    }
-  }, [status.didJustFinish]);
+  const { index, playing, rate, setRate, toggle, jump, play, stop } = usePodcastPlayer(lines, podcast?.lang ?? 'es');
+  const list = useRef<FlatList<PodcastLine>>(null);
 
   useEffect(() => {
     if (index < lines.length) list.current?.scrollToIndex({ index, viewPosition: 0.4, animated: true });
@@ -60,27 +30,9 @@ export default function PodcastPlayerScreen() {
   useFocusEffect(
     useCallback(() => {
       setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }).catch(() => undefined);
-      return () => {
-        setPlaying(false);
-        try {
-          player.pause();
-        } catch {
-          // Player already released.
-        }
-      };
-    }, [player]),
+      return stop;
+    }, [stop]),
   );
-
-  const toggle = () => {
-    if (playing) player.pause();
-    setPlaying(!playing);
-  };
-
-  const jump = (to: number) => {
-    const next = Math.min(Math.max(to, 0), lines.length - 1);
-    loaded.current = -1;
-    setIndex(next);
-  };
 
   if (!podcast) {
     return (
@@ -116,13 +68,9 @@ export default function PodcastPlayerScreen() {
           const on = i === index && (playing || index > 0);
           return (
             <Pressable
-              onPress={() => {
-                jump(i);
-                setPlaying(true);
-              }}
-              disabled={!item.audio}
+              onPress={() => play(i)}
               accessibilityRole="button"
-              style={[styles.line, on && styles.lineOn, !item.audio && { opacity: 0.45 }]}
+              style={[styles.line, on && styles.lineOn]}
             >
               <View style={[styles.avatar, { backgroundColor: item.speaker === 'A' ? '#FFD1DC' : '#CFE3FF' }]}>
                 <Ionicons name="mic" size={14} color="#111" />
@@ -141,7 +89,7 @@ export default function PodcastPlayerScreen() {
           <Text style={styles.rateText}>{rate}×</Text>
         </Pressable>
         <IconButton icon="play-skip-back" label={t('podcast.previous')} onPress={() => jump(index - 1)} size={46} />
-        <IconButton icon={playing ? 'pause' : 'play'} label={playing ? t('study.pause') : t('study.start')} onPress={toggle} variant="accent" size={64} disabled={!lines.some((l) => l.audio)} />
+        <IconButton icon={playing ? 'pause' : 'play'} label={playing ? t('study.pause') : t('study.start')} onPress={toggle} variant="accent" size={64} disabled={lines.length === 0} />
         <IconButton icon="play-skip-forward" label={t('podcast.next')} onPress={() => jump(index + 1)} size={46} />
         <Text style={styles.count}>
           {lines.length ? index + 1 : 0}/{lines.length}

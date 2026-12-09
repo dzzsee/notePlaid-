@@ -47,6 +47,10 @@ export function parseJsonReply<T>(raw: string): T {
   const cleaned = raw.replace(/```(?:json)?/gi, '').trim();
   const start = cleaned.indexOf('{');
   const end = cleaned.lastIndexOf('}');
-  if (start < 0 || end < start) throw new Error('The AI reply was not JSON.');
+  if (start < 0 || end < start) {
+    // Show what came back, so an empty or cut-off reply can be told apart from a prose one.
+    const sample = cleaned.slice(0, 120) || '(empty reply)';
+    throw new Error(`The AI reply was not JSON: ${sample}`);
+  }
   return JSON.parse(cleaned.slice(start, end + 1)) as T;
 }

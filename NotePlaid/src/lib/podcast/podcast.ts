@@ -1,11 +1,10 @@
 import { chatCompletion, parseJsonReply } from '../ai/api';
-import { synthesizeLine } from '../ai/media';
 import { createCollection, newId } from '../collection';
 
 export type PodcastLine = {
   speaker: 'A' | 'B';
   text: string;
-  /** Audio file relative to the documents folder; null until synthesized. */
+  /** Unused now that the device voices speak the line; kept so old saved episodes still load. */
   audio: string | null;
 };
 
@@ -46,6 +45,23 @@ function splitLine(text: string): string[] {
 
 async function writeScript(source: string, length: Length, lang: 'es' | 'en') {
   const names = lang === 'es' ? { a: 'Isabela', b: 'Diego', language: 'Spanish' } : { a: 'Aria', b: 'Jason', language: 'English' };
+  // Reasoning is off: the model otherwise spends the token budget thinking and returns no JSON.
+  // One retry covers an occasional prose or empty reply.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await requestScript(source, length, lang, names);
+    } catch (e) {
+      if (attempt >= 2 || !(e instanceof Error) || !e.message.includes('not JSON')) throw e;
+    }
+  }
+}
+
+async function requestScript(
+  source: string,
+  length: Length,
+  lang: 'es' | 'en',
+  names: { a: string; b: string; language: string },
+) {
   const raw = await chatCompletion(
     [
       {
@@ -57,7 +73,7 @@ Reply with ONE JSON object only: {"title": string, "lines": [{"speaker": "A" | "
       },
       { role: 'user', content: source },
     ],
-    { temperature: 0.6, maxTokens: 10000 },
+    { temperature: 0.6, maxTokens: 10000, reasoning: false },
   );
   const data = parseJsonReply<{ title?: string; lines?: { speaker?: string; text?: string }[] }>(raw);
   const lines: PodcastLine[] = (data.lines ?? []).flatMap((l) =>
@@ -80,15 +96,8 @@ export function startPodcast(store: Pick<Store, 'add' | 'update'>, source: strin
   (async () => {
     try {
       const script = await writeScript(source, length, lang);
-      store.update(id, { title: script.title, lines: script.lines, status: 'voicing', progress: 0.2 });
-      const folder = `podcasts/${id}`;
-      for (let i = 0; i < script.lines.length; i++) {
-        const line = script.lines[i];
-        const audio = await synthesizeLine(folder, i, line.text, line.speaker, lang);
-        script.lines[i] = { ...line, audio };
-        store.update(id, { lines: [...script.lines], progress: 0.2 + 0.8 * ((i + 1) / script.lines.length) });
-      }
-      store.update(id, { status: 'ready', progress: 1 });
+      // Voices are the device's own (expo-speech), so the script is ready as soon as it is written.
+      store.update(id, { title: script.title, lines: script.lines, status: 'ready', progress: 1 });
     } catch (e) {
       store.update(id, { status: 'error', error: e instanceof Error ? e.message : 'Failed' });
     }

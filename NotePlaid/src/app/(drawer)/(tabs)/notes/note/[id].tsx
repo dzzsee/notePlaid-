@@ -5,6 +5,7 @@ import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleShee
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { exportNote, type ExportFormat } from '../../../../../lib/export';
 import { formatReminder, shortDate } from '../../../../../lib/format';
+import { newIdea, useIdeas } from '../../../../../lib/ideas/ideas';
 import { useI18n, type StringKey } from '../../../../../lib/i18n';
 import { checklistToText, textToChecklist, useNotes } from '../../../../../lib/notes-store';
 import {
@@ -38,6 +39,7 @@ export default function NoteEditor() {
   const { t, lang } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { ready, getNote, updateNote, deleteForever } = useNotes();
+  const { add: addIdea } = useIdeas();
   const note = ready ? getNote(id) : undefined;
 
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -147,9 +149,19 @@ export default function NoteEditor() {
     const current = { ...note, title: draft.title, body: draft.body, checklist: draft.checklist };
     const run = (format: ExportFormat) =>
       exportNote(current, format).catch((e: unknown) => Alert.alert(t('editor.exportFailed'), e instanceof Error ? e.message : t('common.tryAgain')));
+    // Hands the note to the Ideas chat, where the AI analyses it.
+    const askAi = () => {
+      // Capped like the meeting excerpt: it travels in the route and in one chat request.
+      const text = (draft.checklist ? draft.checklist.map((i) => i.text).join('\n') : draft.body).trim().slice(0, 8000);
+      if (!text) return;
+      const idea = { ...newIdea(text), title: draft.title.trim() || t('common.untitled') };
+      addIdea(idea);
+      router.push(`/ai/ideas/${idea.id}?first=${encodeURIComponent(`${t('ideas.fromNote')}\n\n${text}`)}`);
+    };
     Alert.alert(draft.title || t('editor.noteMenu'), undefined, [
       { text: t('editor.exportMd'), onPress: () => run('markdown') },
       { text: t('editor.exportPdf'), onPress: () => run('pdf') },
+      { text: t('editor.askAi'), onPress: askAi },
       { text: t('editor.history'), onPress: () => router.push(`/notes/history/${id}`) },
       { text: t('common.cancel'), style: 'cancel' },
     ]);

@@ -38,6 +38,7 @@
     "unpdf": "^3.0.0"
   },
   "devDependencies": {
+    "@react-native/jest-preset": "^0.88.1",
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
@@ -51,7 +52,15 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
-    "test:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/ideas.e2e.mjs"
+    "test:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/ideas.e2e.mjs",
+    "test:jest": "jest"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testRegex": "src/__tests__/.*\\.test\\.[jt]sx?$",
+    "moduleNameMapper": {
+      "^@react-native-async-storage/async-storage$": "<rootDir>/src/__tests__/__mocks__/async-storage.ts"
+    }
   },
   "private": true
 }

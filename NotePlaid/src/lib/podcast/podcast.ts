@@ -29,7 +29,7 @@ const LINES: Record<Length, number> = { short: 12, medium: 24, long: 40 };
 const MAX_LINE = 420;
 
 /** The TTS endpoint takes short inputs, so long turns are split at sentence ends. */
-function splitLine(text: string): string[] {
+export function splitLine(text: string): string[] {
   const out: string[] = [];
   let rest = text.trim();
   while (rest.length > MAX_LINE) {

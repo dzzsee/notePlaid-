@@ -9,6 +9,8 @@ export type StudyBlock = {
   flashcards: { front: string; back: string }[];
   activity: string;
   done: boolean;
+  /** Podcast made for this block, when the routine was created with podcasts. */
+  podcastId?: string;
 };
 
 export type QuizQuestion = {
@@ -63,7 +65,7 @@ Reply with ONE JSON object only:
       },
       { role: 'user', content: source },
     ],
-    { temperature: 0.3, maxTokens: 16000 },
+    { temperature: 0.3, maxTokens: 16000, reasoning: false },
   );
   const data = parseJsonReply<{ title?: string; blocks?: Partial<StudyBlock>[] }>(raw);
   const list: StudyBlock[] = (data.blocks ?? []).map((b) => ({
@@ -95,7 +97,7 @@ Reply with ONE JSON object only:
       },
       { role: 'user', content: planDigest(plan) },
     ],
-    { temperature: 0.4, maxTokens: 8000 },
+    { temperature: 0.4, maxTokens: 8000, reasoning: false },
   );
   const data = parseJsonReply<{ questions?: QuizQuestion[] }>(raw);
   const questions = (data.questions ?? []).filter((q) => q.question && (q.type === 'open' || (q.options?.length ?? 0) > 1));
@@ -125,7 +127,7 @@ Reply with ONE JSON object only:
       },
       { role: 'user', content: sheet.join('\n\n') },
     ],
-    { temperature: 0.2, maxTokens: 5000 },
+    { temperature: 0.2, maxTokens: 5000, reasoning: false },
   );
   const data = parseJsonReply<Partial<Analysis>>(raw);
   const clamp = (n: unknown) => Math.min(100, Math.max(0, Math.round(Number(n) || 0)));

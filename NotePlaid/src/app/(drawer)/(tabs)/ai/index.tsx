@@ -142,6 +142,7 @@ export default function AiModeScreen() {
       {([
         { path: '/ai/study', icon: 'school', tint: '#C9F2D0', title: 'study.title', body: 'study.cardBody' },
         { path: '/ai/podcast', icon: 'headset', tint: '#DCCFFF', title: 'podcast.title', body: 'podcast.cardBody' },
+        { path: '/ai/ideas', icon: 'bulb', tint: '#FFE7A3', title: 'ideas.title', body: 'ideas.cardBody' },
       ] as const).map((tool) => (
         <Pressable key={tool.path} onPress={() => router.push(tool.path)} style={({ pressed }) => [styles.tool, styles.toolGap, pressed && { opacity: 0.8 }]} accessibilityRole="button">
           <View style={[styles.toolIcon, { backgroundColor: tool.tint }]}>

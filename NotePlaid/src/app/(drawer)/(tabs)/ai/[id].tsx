@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ArtifactView } from '../../../../components/ai/Artifacts';
 import { Hourglass, useEstimatedProgress } from '../../../../components/Hourglass';
-import { Card, EmptyState, IconButton, Page, ScreenHeader } from '../../../../components/ui';
+import { Card, EmptyState, IconButton, Page, PrimaryButton, ScreenHeader } from '../../../../components/ui';
 import { askMeeting, generateArtifact } from '../../../../lib/ai/meeting-ai';
 import type { ArtifactKind, ChatTurn } from '../../../../lib/ai/types';
+import { newIdea, useIdeas } from '../../../../lib/ideas/ideas';
 import { formatDateTime } from '../../../../lib/format';
 import { useI18n, type StringKey } from '../../../../lib/i18n';
 import { useMeetings } from '../../../../lib/meetings-store';
@@ -32,6 +33,7 @@ export default function MeetingScreen() {
   const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getMeeting, addChat, addArtifact, removeArtifact } = useMeetings();
+  const { add: addIdea } = useIdeas();
   const meeting = getMeeting(id);
 
   const [tab, setTab] = useState<Tab>('transcript');
@@ -94,6 +96,14 @@ export default function MeetingScreen() {
     }
   };
 
+  // Opens the Ideas chat with this meeting's words, so the AI can discuss what was said.
+  const discuss = () => {
+    const text = transcriptText.slice(-6000);
+    const idea = { ...newIdea(text), title: meeting.title };
+    addIdea(idea);
+    router.push(`/ai/ideas/${idea.id}?first=${encodeURIComponent(`${t('ideas.fromMeeting')}\n\n${text}`)}`);
+  };
+
   return (
     <Page edges={['top', 'bottom']}>
       <ScreenHeader
@@ -150,6 +160,7 @@ export default function MeetingScreen() {
               <Text style={styles.footnote}>{t('meeting.cleanedNote')}</Text>
             </View>
           ) : null}
+          {transcriptText ? <PrimaryButton label={t('meeting.discuss')} icon="bulb-outline" onPress={discuss} /> : null}
         </ScrollView>
       ) : null}
 

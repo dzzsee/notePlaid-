@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { I18nProvider } from '../lib/i18n';
+import { IdeaProvider } from '../lib/ideas/ideas';
 import { MeetingsProvider } from '../lib/meetings-store';
 import { NotesProvider } from '../lib/notes-store';
 import { PodcastProvider } from '../lib/podcast/podcast';
@@ -28,7 +29,9 @@ export default function RootLayout() {
             <MeetingsProvider>
               <StudyProvider>
                 <PodcastProvider>
-                  <Shell />
+                  <IdeaProvider>
+                    <Shell />
+                  </IdeaProvider>
                 </PodcastProvider>
               </StudyProvider>
             </MeetingsProvider>
